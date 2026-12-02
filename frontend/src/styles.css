@@ -1,0 +1,16 @@
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:#f3f5f9;color:#1d2433}
+.app{max-width:1000px;margin:0 auto;padding:20px}header{display:flex;justify-content:space-between;align-items:baseline}
+h1{font-size:22px;margin:0 0 12px}h2{margin-top:0;font-size:18px}h3{margin:0;font-size:16px}
+.muted{color:#667085;font-size:13px}.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
+.stat{background:#fff;border-radius:10px;padding:12px;text-align:center;box-shadow:0 1px 3px #0001}.stat b{display:block;font-size:24px}.stat span{font-size:12px;color:#667085}
+nav{display:flex;gap:8px;margin-bottom:12px}.tab{background:#e4e8f0;color:#1d2433}.tab.on{background:#3b5bdb;color:#fff}
+.card{background:#fff;border-radius:10px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px #0001}.grid2{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;align-items:start}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:10px;flex:1}input,textarea,select{width:100%;padding:8px;border:1px solid #cfd6e4;border-radius:6px;font:inherit;margin-top:4px}
+.filters{display:flex;gap:8px;margin-bottom:12px}.filters input,.filters select{width:auto;flex:1;margin:0}.row{display:flex;gap:10px}
+button{background:#3b5bdb;color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;font:inherit}button:disabled{opacity:.5;cursor:default}button.secondary{background:#e4e8f0;color:#1d2433}
+.badge{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:700;color:#fff}.Critical{background:#d6336c}.High{background:#f76707}.Medium{background:#f59f00}.Low{background:#2f9e44}.prio{background:#495057}.cat{background:#3b5bdb}
+.bughead{display:flex;justify-content:space-between}.rev{font-size:12px;padding:2px 8px;border-radius:10px}.rev.pending{background:#fff3bf}.rev.accepted{background:#d3f9d8}.rev.edited{background:#d0ebff}
+.dup{background:#fff4e6;border-left:4px solid #f76707;padding:8px;border-radius:4px;margin:8px 0;font-size:13px}
+.actions{display:flex;gap:8px;align-items:center;margin-top:8px}.actions select{width:auto;margin:0}.actions.small{font-size:13px;color:#667085}
+.flash{background:#d3f9d8;padding:10px;border-radius:8px;margin-bottom:12px}.error{color:#d6336c}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
