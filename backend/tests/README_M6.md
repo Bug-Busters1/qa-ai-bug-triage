@@ -22,7 +22,3 @@ pytest --cov=app --cov-report=term-missing -v     # with coverage
 ```
 
 Leave `LLM_API_KEY` unset. The suite tests the local model, and the LLM hook is not covered.
-
-## Two tests are red on purpose
-
-TC-A17 and TC-A20 fail because the application is wrong, not the test: a whitespace-only title gets saved, and a `%` in the search box is read as a wildcard. They are not marked xfail, so the two defects stay visible in every run. Both are written up in the M6 report under "The two defects".
