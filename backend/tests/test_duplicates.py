@@ -1,4 +1,3 @@
-"""Duplicate detection through POST /api/bugs (duplicates field)."""
 CHECKOUT = {"title": "Checkout page shows blank screen",
             "description": "After clicking pay the checkout page is blank"}
 CHECKOUT_DUP = {"title": "Blank screen on checkout page",
@@ -28,4 +27,3 @@ def test_duplicates_capped_at_three_and_sorted_by_score(make_bug):
     assert len(dups) == 3
     scores = [d["score"] for d in dups]
     assert scores == sorted(scores, reverse=True)
-

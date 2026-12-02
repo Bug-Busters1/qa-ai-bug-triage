@@ -1,7 +1,3 @@
-"""GET /api/bugs, GET /api/bugs/{id}, and input validation on POST /api/bugs."""
-
-
-# ---- GET /api/bugs/{id} -------------------------------------------------
 def test_get_bug_returns_all_submitted_fields(client, make_bug):
     payload = dict(steps="s1", expected="works", actual="fails", environment="Chrome 120", reporter="sara")
     created = make_bug(**payload).json()
@@ -17,7 +13,6 @@ def test_get_bug_error_paths(client):
     assert client.get("/api/bugs/abc").status_code == 422
 
 
-# ---- GET /api/bugs (list + filters) ------------------------------------
 def test_list_empty_then_newest_first(client, make_bug):
     assert client.get("/api/bugs").json() == []
     ids = [make_bug(title=f"Problem {n}", description=f"text {n}").json()["id"] for n in range(3)]
@@ -59,7 +54,6 @@ def test_search_treats_percent_as_literal_character(client, make_bug):
     assert [x["id"] for x in client.get("/api/bugs", params={"q": "%"}).json()] == [hit["id"]]
 
 
-# ---- Validation on POST /api/bugs --------------------------------------
 INVALID_PAYLOADS = [
     {},
     {"title": "valid title"},
@@ -88,4 +82,3 @@ def test_create_boundary_lengths_and_optional_defaults(client):
 def test_create_rejects_whitespace_only_title(client):
     r = client.post("/api/bugs", json={"title": "     ", "description": "valid description"})
     assert r.status_code == 422
-

@@ -1,6 +1,3 @@
-"""PATCH /api/bugs/{id}/status"""
-
-
 def set_status(client, bug_id, status):
     return client.patch(f"/api/bugs/{bug_id}/status", json={"status": status})
 
@@ -25,4 +22,3 @@ def test_invalid_status_value_is_rejected(client, make_bug):
 
 def test_status_on_missing_bug_is_404(client):
     assert set_status(client, 999, "Closed").status_code == 404
-

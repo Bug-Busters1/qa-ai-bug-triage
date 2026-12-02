@@ -1,5 +1,5 @@
-"""Small labelled corpus used to train the local triage model at startup.
-(text, category, severity). Replace/extend with real project bugs to improve accuracy."""
+"""The examples the local model learns from, one (text, category, severity) per line.
+Adding real bugs from the project here is what improves the suggestions."""
 
 DATA = [
  ("app crashes on startup with null pointer exception", "Functional", "Critical"),

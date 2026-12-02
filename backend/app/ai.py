@@ -1,6 +1,6 @@
-"""Local, key-free AI triage: TF-IDF + logistic regression for category/severity,
-rules for priority, cosine similarity for duplicates, extractive summary.
-Optional LLM hook: set LLM_API_URL / LLM_API_KEY / LLM_MODEL (OpenAI-compatible)."""
+"""Turns a bug report into a suggestion a human can accept or overrule: severity, priority,
+category, summary, owner and any near-duplicates. It all runs offline on the local model;
+_llm_hook() is the only part that would call out, and it does nothing unless LLM_API_KEY is set."""
 import os
 import re
 from functools import lru_cache
@@ -101,7 +101,7 @@ def find_duplicates(title, description, existing, threshold=None, steps="", actu
 
 
 def _llm_hook(title, description, steps):
-    """Optional. Disabled unless LLM_API_KEY is set. NOT exercised by the test-suite."""
+    """Optional. Does nothing unless LLM_API_KEY is set, and the suite does not cover it."""
     key = os.getenv("LLM_API_KEY")
     if not key:
         return None

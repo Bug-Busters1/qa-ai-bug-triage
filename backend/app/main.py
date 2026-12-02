@@ -65,7 +65,7 @@ def health():
 
 @app.post("/api/triage/preview")
 def preview(body: BugIn, db: Session = Depends(get_db)):
-    """AI suggestion + duplicates WITHOUT saving (used by the form for live feedback)."""
+    """Suggestion and duplicates for the live panel in the form. Nothing is saved."""
     s = ai.suggest(body.title, body.description, body.steps, body.actual)
     s["duplicates"] = ai.find_duplicates(body.title, body.description, db.scalars(select(Bug)).all(),
                                          steps=body.steps, actual=body.actual)

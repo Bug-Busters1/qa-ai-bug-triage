@@ -1,6 +1,3 @@
-"""POST /api/bugs/{id}/review - paths not covered by the original suite."""
-
-
 def review(client, bug_id, **body):
     return client.post(f"/api/bugs/{bug_id}/review", json=body)
 
@@ -39,4 +36,3 @@ def test_review_error_paths(client, make_bug):
                  {"action": "edit", "priority": "P9"}, {}]:
         assert review(client, bug_id, **body).status_code == 422, body
     assert review(client, 999, action="accept").status_code == 404
-

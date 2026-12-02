@@ -1,4 +1,3 @@
-"""POST /api/triage/preview"""
 SEVERITIES = {"Critical", "High", "Medium", "Low"}
 PRIORITY_FOR = {"Critical": "P1", "High": "P2", "Medium": "P3", "Low": "P4"}
 
@@ -44,4 +43,3 @@ def test_preview_reports_duplicates_without_saving(client, make_bug):
 
 def test_preview_rejects_short_title(client):
     assert preview(client, title="ab").status_code == 422
-

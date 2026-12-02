@@ -1,6 +1,3 @@
-"""GET /api/stats"""
-
-
 def test_stats_on_empty_database(client):
     assert client.get("/api/stats").json() == {
         "total": 0, "by_status": {}, "pending_review": 0,
@@ -28,4 +25,3 @@ def test_acceptance_rate_and_human_decision_in_breakdowns(client, make_bug):
     assert s["pending_review"] == 1
     assert s["acceptance_rate"] == 50.0  # 1 accepted of 2 reviewed
     assert s["by_severity"].get("Low") == 1 and s["by_category"].get("Localization") == 1
-
