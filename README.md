@@ -4,7 +4,7 @@
 
 - فريق العمل: Bug Busters1
 - المشرف الأكاديمي: Ahmed Abd Elhafez
-- مهندس الجودة (QA Engineer): Abd Elrahman Esmat
+- مهندس الخوادم وقواعد البيانات (Backend & Database): Abd Elrahman Esmat
 - السنة الدراسية: 2026-2027
 
 ## المشكلة
@@ -66,35 +66,35 @@
 
 ## التقنيات
 
-- Frontend: React / Next.js، TypeScript، Tailwind CSS
-- Backend: Python (FastAPI) أو Node.js (NestJS / Express)
-- Database: PostgreSQL + Redis للتخزين المؤقت وتحسين الأداء
-- AI Layer: OpenAI / Gemini API / نماذج محلية + Vector Embeddings لكشف التكرار
-- Auth & Security: JWT مع Role-Based Access Control (RBAC)
-- Charts: Recharts / Chart.js
-- Version Control & Deployment: Git، GitHub، Docker، Vercel / Railway
+ما بُني فعلا في هذا المستودع، بالتفصيل في README_MVP.md:
+
+- Frontend: React 18 مع Vite، JavaScript، CSS
+- Backend: Python 3.10، FastAPI
+- Database: SQLite (و PostgreSQL معد في docker-compose.yml ولم يُشغَّل)
+- AI Layer: نموذج محلي (TF-IDF مع Logistic Regression) يعمل بدون مفتاح API، وكشف التكرار بالتشابه الجيبي
+- Tests: pytest للـ backend
 
 ## خريطة الطريق
 
 - [x] تحليل المتطلبات الوظيفية وتوثيقها (FRD)
-- [ ] تصميم قاعدة البيانات وواجهات المستخدم (UI/UX)
+- [x] تصميم قاعدة البيانات وواجهات المستخدم (UI/UX)
 - [ ] وحدة المصادقة وإدارة الصلاحيات (Auth Module)
-- [ ] وحدة الإبلاغ عن الأخطاء (Bug Management)
-- [ ] دمج طبقة الذكاء الاصطناعي (AI Triage & Duplicate Detection)
+- [x] وحدة الإبلاغ عن الأخطاء (Bug Management)
+- [x] دمج طبقة الذكاء الاصطناعي (AI Triage & Duplicate Detection)
 - [ ] وحدة حالات الاختبار (Test Cases)
-- [ ] لوحة التحكم والرسوم البيانية (Dashboard & Charts)
-- [ ] نظام المراجعة البشرية والتغذية الراجعة
-- [ ] الاختبارات الشاملة والتوثيق النهائي (Testing & QA)
+- [x] لوحة التحكم (عدادات الباجات) - الرسوم البيانية لم تُبنَ
+- [x] نظام المراجعة البشرية والتغذية الراجعة
+- [x] الاختبارات الشاملة والتوثيق النهائي (Testing & QA)
 - [ ] النشر (Deployment)
 
 ## هيكل المشروع
 
 ```text
 qa-ai-bug-triage/
-├── frontend/             # واجهة المستخدم (Client-side UI)
-├── backend/              # خادم الـ API والخدمات الأساسية
-├── ai-service/           # خدمة الذكاء الاصطناعي ومعالجة النصوص
-├── docs/                 # التوثيق ومستندات المتطلبات (FRD / NFRD)
-├── docker-compose.yml    # إعداد الحاويات والبنية التحتية
+├── frontend/             # واجهة المستخدم (React + Vite)
+├── backend/              # خادم الـ API والاختبارات الآلية (backend/tests)
+├── scripts/              # بيانات تجريبية للعرض (seed_demo.py)
+├── docs/                 # لقطات الشاشة والتوثيق
+├── docker-compose.yml    # PostgreSQL اختياري
 └── README.md             # توثيق المشروع الرئيسي
 ```

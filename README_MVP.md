@@ -46,7 +46,7 @@ The database is a SQLite file at `backend/qa_triage.db` by default. For PostgreS
 ## Tests
 
 ```bash
-cd backend && pytest -q        # 10 API/AI tests, on a temporary SQLite DB
+cd backend && pytest -q        # 37 tests, on a temporary SQLite DB
 ```
 
 ## API
