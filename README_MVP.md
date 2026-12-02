@@ -1,8 +1,11 @@
 # QA Assistant System & Smart AI-Powered Bug Triage (MVP)
 
-Bug Busters1 · DEPI · 2026-2027. Working MVP of the triage core: a human reports a bug, the AI suggests severity / priority / category / summary / owner and flags duplicates, and a human accepts or edits the suggestion.
+Bug Busters1 · DEPI · 2026-2027
 
-## What is implemented (vs. the FR list)
+This is the working MVP of the triage core. A person files a bug, the local model suggests severity, priority, category, a summary and an owner, duplicates get flagged, and a human accepts or edits the suggestion. It runs offline with no API key.
+
+## What is built, against the FR list
+
 | Requirement | Status |
 |---|---|
 | FR-BUG-01 create bug (title, description, steps, expected/actual, environment) | Done |
@@ -18,41 +21,46 @@ Bug Busters1 · DEPI · 2026-2027. Working MVP of the triage core: a human repor
 | FR-TC-* test cases | **Not implemented** |
 | FR-DASH-03 charts | **Not implemented** (data is available at `GET /api/stats`) |
 
-## Run it
-Requirements: Python 3.10+, Node 18+.
+## Running it
+
+You need Python 3.10+ and Node 18+.
 
 ```bash
-# 1) backend (http://localhost:8000, docs at /docs)
+# backend, http://localhost:8000, docs at /docs
 cd backend
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 
-# 2) frontend (http://localhost:5173) - in a second terminal
+# frontend, http://localhost:5173, in a second terminal
 cd frontend
 npm install
 npm run dev
 
-# 3) optional demo data (third terminal, backend running)
+# optional demo data, third terminal, backend running
 python scripts/seed_demo.py
 ```
 
-Database: SQLite file (`backend/qa_triage.db`) by default. For PostgreSQL: `docker compose up -d db`, then `export DATABASE_URL=postgresql://qa:qa@localhost:5432/qa_triage` before starting the backend. (PostgreSQL path uses the same SQLAlchemy models; it was not run in the MVP build.)
+The database is a SQLite file at `backend/qa_triage.db` by default. For PostgreSQL, run `docker compose up -d db`, then `export DATABASE_URL=postgresql://qa:qa@localhost:5432/qa_triage` before starting the backend. Same SQLAlchemy models either way. I have not run the PostgreSQL path in this build.
 
 ## Tests
+
 ```bash
-cd backend && pytest -q        # 10 API/AI tests, use a temporary SQLite DB
+cd backend && pytest -q        # 10 API/AI tests, on a temporary SQLite DB
 ```
 
 ## API
+
 `POST /api/bugs` · `GET /api/bugs?q=&status=&review=&severity=` · `GET /api/bugs/{id}` · `POST /api/bugs/{id}/review` (`{"action":"accept"}` or `{"action":"edit","severity":"High"}`) · `PATCH /api/bugs/{id}/status` · `POST /api/triage/preview` (suggestion without saving) · `GET /api/stats` · `GET /api/health`
 
-## AI notes
-- Works offline, no API key. The training set is ~70 hand-written examples, so accuracy is demo-level; adding real bugs to `seed_data.py` improves it.
+## Notes on the AI
+
+- It works offline, no key. The training set is about 70 hand-written examples, so accuracy is demo level. Adding real bugs to `seed_data.py` is what improves it.
 - Safety rule: text containing crash / data loss / corruption / injection / auth bypass is always raised to Critical.
 - Optional LLM hook: set `LLM_API_KEY` (and optionally `LLM_API_URL`, `LLM_MODEL`; OpenAI-compatible). If it fails, the local model is used. The hook is untested.
 
 ## Structure
+
 ```
 backend/   FastAPI app (app/main.py, ai.py, models.py, db.py), tests/
 frontend/  React + Vite UI (src/App.jsx)
