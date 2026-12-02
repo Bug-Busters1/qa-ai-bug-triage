@@ -4,7 +4,7 @@ from typing import Literal, Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
@@ -29,6 +29,11 @@ class BugIn(BaseModel):
     actual: str = ""
     environment: str = ""
     reporter: str = ""
+
+    @field_validator("title", "description", mode="before")
+    @classmethod
+    def strip_text(cls, value):
+        return value.strip() if isinstance(value, str) else value
 
 
 class ReviewIn(BaseModel):
@@ -92,8 +97,9 @@ def list_bugs(q: str = "", status: Optional[Status] = None,
               severity: Optional[Severity] = None, db: Session = Depends(get_db)):
     stmt = select(Bug).order_by(Bug.id.desc())
     if q:
-        like = f"%{q}%"
-        stmt = stmt.where(or_(Bug.title.ilike(like), Bug.description.ilike(like)))
+        pattern = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+        stmt = stmt.where(or_(Bug.title.ilike(pattern, escape="\\"),
+                              Bug.description.ilike(pattern, escape="\\")))
     if status:
         stmt = stmt.where(Bug.status == status)
     if review:
