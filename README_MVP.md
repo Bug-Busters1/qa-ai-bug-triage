@@ -16,14 +16,14 @@ This is the working MVP of the triage core. A person files a bug, the local mode
 | FR-AI-05 summary | Basic extractive summary (title + first sentence), not an LLM summary |
 | FR-AI-06 suggest assignee | Rule-based: category -> team (Backend/Frontend/Security/DevOps) |
 | FR-REV-01/02/03 accept or edit, store final decision | Done; acceptance rate shown on the dashboard |
-| FR-DASH-01/02/04 counters + acceptance-rate KPI | Done (basic counters; no charts yet) |
+| FR-DASH-01/02/04 counters + acceptance-rate KPI | Done (counters, acceptance rate, review funnel, agreement and confidence charts). FR-DASH-04 test-result progress needs FR-TC, so it is not built |
 | FR-AUTH-*, RBAC, profile | **Not implemented** |
 | FR-TC-* test cases | **Not implemented** |
-| FR-DASH-03 charts | **Not implemented** (data is available at `GET /api/stats`) |
+| FR-DASH-03 charts | Done: Analytics section on the dashboard, data from `GET /api/analytics?days=7..365` |
 
 ## Running it
 
-You need Python 3.10+ and Node 18+.
+You need Python 3.10+ and Node 18+ (last verified 3 Dec 2026 on Python 3.15.2 and Node 26.14).
 
 ```bash
 # backend, http://localhost:8000, docs at /docs
@@ -37,21 +37,31 @@ cd frontend
 npm install
 npm run dev
 
-# optional demo data, third terminal, backend running
+# optional demo data, third terminal, backend running.
+# Run it ONCE on an empty database: every run adds the same 5 bugs again.
+# Never run it against the team's existing backend/qa_triage.db (it already holds the 6 demo bugs).
 python scripts/seed_demo.py
 ```
+
+**Presenting the demo:** use `scripts/run_demo_copy.ps1` on Windows. It backs up `backend/qa_triage.db` and runs on a copy, bound to this computer only. See [docs/demo/DEMO_GUIDE.md](docs/demo/DEMO_GUIDE.md). The API has no authentication, so do not expose it publicly.
+
+**Testing against a throwaway backend:** start the frontend with `API_TARGET=http://127.0.0.1:8012` (PowerShell: `$env:API_TARGET="http://127.0.0.1:8012"`) to proxy `/api` there instead of `:8000`.
 
 The database is a SQLite file at `backend/qa_triage.db` by default. For PostgreSQL, run `docker compose up -d db`, then `export DATABASE_URL=postgresql://qa:qa@localhost:5432/qa_triage` before starting the backend. Same SQLAlchemy models either way. I have not run the PostgreSQL path in this build.
 
 ## Tests
 
 ```bash
-cd backend && pytest -q        # 37 tests, on a temporary SQLite DB
+cd backend && pytest -q        # 53 tests, on a temporary SQLite DB
+cd frontend && npm test        # 17 frontend regression tests (Node's built-in runner, no extra packages)
+cd frontend && npm run build   # production build
 ```
 
 ## API
 
-`POST /api/bugs` · `GET /api/bugs?q=&status=&review=&severity=` · `GET /api/bugs/{id}` · `POST /api/bugs/{id}/review` (`{"action":"accept"}` or `{"action":"edit","severity":"High"}`) · `PATCH /api/bugs/{id}/status` · `POST /api/triage/preview` (suggestion without saving) · `GET /api/stats` · `GET /api/health`
+`POST /api/bugs` · `GET /api/bugs?q=&status=&review=&severity=` · `GET /api/bugs/{id}` · `POST /api/bugs/{id}/review` (`{"action":"accept"}` or `{"action":"edit","severity":"High"}`) · `PATCH /api/bugs/{id}/status` · `POST /api/triage/preview` (suggestion without saving) · `GET /api/stats` · `GET /api/analytics?days=30` (chart data, 7-365) · `GET /api/health`
+
+On review, `category` must be one of the eight model categories (Functional, API, Security, Performance, UI/UX, Compatibility, Localization, Deployment); anything else returns 422.
 
 ## Notes on the AI
 
@@ -63,7 +73,7 @@ cd backend && pytest -q        # 37 tests, on a temporary SQLite DB
 
 ```
 backend/   FastAPI app (app/main.py, ai.py, models.py, db.py), tests/
-frontend/  React + Vite UI (src/App.jsx)
-scripts/   seed_demo.py
+frontend/  React + Vite UI (src/App.jsx, api.js, errors.js), tests/
+scripts/   seed_demo.py (empty DB only), run_demo_copy.ps1 (safe demo launcher)
 docs/screenshots/
 ```

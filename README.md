@@ -20,7 +20,7 @@
 | Software Developers | استعراض الباجات المسندة إليهم، مراجعة خطوات إعادة إنتاج الخطأ، تحديث حالة الباج وتسجيل الحل. |
 | Project Managers | متابعة تقدم المشروع، مراجعة إحصائيات العيوب، تحديد اختناقات الاختبار وتقييم الجودة. |
 
-الصلاحيات مبنية على الدور (RBAC)، وكل دور يرى ما يخصه فقط.
+الصلاحيات المبنية على الدور (RBAC) مطلوبة في FR-AUTH-02، لكنها **لم تُنفَّذ بعد** في هذا الإصدار. لا يوجد تسجيل دخول، وأي مستخدم للواجهة يستطيع تنفيذ كل الوظائف. شاشات الدخول وإدارة المستخدمين مصممة كشاشات مخططة في `design/`.
 
 ## المتطلبات الوظيفية
 
@@ -69,7 +69,7 @@
 ما بُني فعلا في هذا المستودع، بالتفصيل في README_MVP.md:
 
 - Frontend: React 18 مع Vite، JavaScript، CSS
-- Backend: Python 3.10، FastAPI
+- Backend: Python 3.10 أو أحدث (تم التحقق على Python 3.15.2)، FastAPI
 - Database: SQLite (و PostgreSQL معد في docker-compose.yml ولم يُشغَّل)
 - AI Layer: نموذج محلي (TF-IDF مع Logistic Regression) يعمل بدون مفتاح API، وكشف التكرار بالتشابه الجيبي
 - Tests: pytest للـ backend
@@ -82,10 +82,23 @@
 - [x] وحدة الإبلاغ عن الأخطاء (Bug Management)
 - [x] دمج طبقة الذكاء الاصطناعي (AI Triage & Duplicate Detection)
 - [ ] وحدة حالات الاختبار (Test Cases)
-- [x] لوحة التحكم (عدادات الباجات) - الرسوم البيانية لم تُبنَ
+- [x] لوحة التحكم: العدادات والرسوم البيانية (Analytics) عبر `GET /api/analytics`
 - [x] نظام المراجعة البشرية والتغذية الراجعة
-- [x] الاختبارات الشاملة والتوثيق النهائي (Testing & QA)
-- [ ] النشر (Deployment)
+- [x] الاختبارات: 53 اختبارا آليا للـ backend، وحزمة اختبار يدوي موثقة في `docs/testing/`
+- [ ] النشر (Deployment): الـ API بدون مصادقة، فلا يُنشر على الإنترنت بشكله الحالي
+
+## مخرجات التسليم النهائي
+
+| المخرج | المكان |
+| :--- | :--- |
+| قائمة التسليم النهائي (ما هو موجود وما ينقص) | [FINAL_DELIVERY_CHECKLIST.md](FINAL_DELIVERY_CHECKLIST.md) |
+| خطة الاختبار اليدوي | [docs/testing/MANUAL_TEST_PLAN.md](docs/testing/MANUAL_TEST_PLAN.md) |
+| حالات الاختبار اليدوي | [docs/testing/MANUAL_TEST_CASES.md](docs/testing/MANUAL_TEST_CASES.md) |
+| تقرير تنفيذ الاختبارات | [docs/testing/TEST_EXECUTION_REPORT.md](docs/testing/TEST_EXECUTION_REPORT.md) |
+| تقارير الأخطاء المكتشفة | [docs/testing/BUG_REPORTS.md](docs/testing/BUG_REPORTS.md) |
+| مصفوفة تتبع المتطلبات | [docs/testing/TRACEABILITY_MATRIX.md](docs/testing/TRACEABILITY_MATRIX.md) |
+| تصميم الواجهات (Design System، Mockups، Prototype، User Flows) | [design/README.md](design/README.md) |
+| تقييم المخاطر، ومراجعة قاعدة البيانات والـ API | مستودع System-Analysis-Design |
 
 ## هيكل المشروع
 
@@ -94,7 +107,8 @@ qa-ai-bug-triage/
 ├── frontend/             # واجهة المستخدم (React + Vite)
 ├── backend/              # خادم الـ API والاختبارات الآلية (backend/tests)
 ├── scripts/              # بيانات تجريبية للعرض (seed_demo.py)
-├── docs/                 # لقطات الشاشة والتوثيق
+├── docs/                 # لقطات الشاشة، وحزمة الاختبار اليدوي (docs/testing)
+├── design/               # تصميم الواجهات: Design Tokens، Mockups، Prototype، User Flows
 ├── docker-compose.yml    # PostgreSQL اختياري
 └── README.md             # توثيق المشروع الرئيسي
 ```
