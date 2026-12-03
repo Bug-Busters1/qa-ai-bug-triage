@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QA Assistant · Design System</title>
+<link rel="stylesheet" href="../tokens/tokens.css">
+<link rel="stylesheet" href="proto.css">
+<style>
+  body { background: var(--color-page); }
+  .ds { max-width: 1200px; margin: 0 auto; padding: 32px 24px 64px; }
+  .ds-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
+  .ds-head h1 { font-size: 28px; line-height: 36px; margin: 0; }
+  .ds-nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 28px; }
+  .ds-nav a { font-size: 13px; color: var(--color-primary); background: var(--color-surface); border-radius: var(--radius-pill); padding: 4px 10px; text-decoration: none; box-shadow: var(--shadow-card); }
+  .ds section.block { margin-bottom: 40px; }
+  .ds h2.sec { font-size: 20px; line-height: 28px; margin: 0 0 4px; }
+  .ds .lead { color: var(--color-text-muted); font-size: 14px; margin: 0 0 16px; max-width: 760px; }
+  .ds h4 { font-size: 13px; text-transform: uppercase; letter-spacing: .4px; color: var(--color-text-muted); margin: 18px 0 8px; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+  .sw { background: var(--color-surface); border-radius: var(--radius-xl); box-shadow: var(--shadow-card); overflow: hidden; font-size: 12px; }
+  .sw .chip { height: 56px; border-bottom: 1px solid #0000000d; }
+  .sw div.meta { padding: 8px 10px; } .sw b { display: block; font-size: 13px; } .sw code { color: var(--color-text-muted); }
+  .grid-auto { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .spec { background: var(--color-surface); border-radius: var(--radius-xl); box-shadow: var(--shadow-card); padding: 16px; }
+  .state-row { display: grid; grid-template-columns: 120px repeat(6, auto); gap: 10px; align-items: center; justify-items: start; padding: 8px 0; border-bottom: 1px solid #edf0f5; }
+  .state-head { font-size: 11px; color: var(--color-text-muted); font-weight: 600; text-transform: uppercase; }
+  .type-row { display: grid; grid-template-columns: 150px 150px 1fr; gap: 16px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid #edf0f5; }
+  .type-row code { font-size: 12px; color: var(--color-text-muted); }
+  .space-row { display: flex; align-items: center; gap: 12px; font-size: 13px; padding: 4px 0; }
+  .space-bar { height: 14px; background: var(--color-primary); border-radius: 3px; }
+  .radius-box { width: 72px; height: 52px; background: var(--color-primary-soft); border: 2px solid var(--color-primary); }
+  .inputs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px 16px; }
+  .note { font-size: 13px; background: var(--color-surface); border-left: 4px solid var(--color-primary); padding: 10px 12px; border-radius: var(--radius-sm); margin: 10px 0; }
+  table.diff td, table.diff th { font-size: 13px; }
+  .demo-frame { background: var(--color-page); border: 1px dashed var(--color-border); border-radius: var(--radius-xl); padding: 16px; }
+  .menu.static { position: static; display: inline-block; }
+  .do-dont { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .do-dont > div { background: var(--color-surface); border-radius: var(--radius-xl); padding: 12px 14px; font-size: 13px; box-shadow: var(--shadow-card); }
+  .do-dont .do { border-top: 4px solid var(--sev-low); } .do-dont .dont { border-top: 4px solid var(--sev-critical); }
+  .do-dont ul { margin: 6px 0 0; padding-left: 18px; } .do-dont li { margin: 3px 0; }
+  @container (max-width: 700px) { .state-row { grid-template-columns: 1fr 1fr; } .type-row { grid-template-columns: 1fr; gap: 2px; } .do-dont { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="frame">
+<div class="ds">
+  <div class="ds-head">
+    <div><p class="muted" style="margin:0">Bug Busters1 · DEPI · Version 1.0 · 3 December 2026</p><h1>QA Assistant Design System</h1></div>
+    <p class="muted" style="margin:0"><a href="index.html" style="color:var(--color-primary)">Open the prototype</a> · tokens: <code>design/tokens/design-tokens.json</code></p>
+  </div>
+  <p class="lead">Foundations and components for the QA Assistant · AI Bug Triage web app. Everything here is derived from the built React app (<code>frontend/src/styles.css</code>, <code>Analytics.jsx</code>). Additions needed for accessibility or for the documented but unbuilt screens are labelled.</p>
+  <nav class="ds-nav" aria-label="Sections">
+    <a href="#colors">Colour</a><a href="#type">Typography</a><a href="#space">Spacing &amp; layout</a><a href="#buttons">Buttons</a><a href="#inputs">Inputs</a><a href="#badges">Badges</a><a href="#cards">Cards</a><a href="#tables">Tables</a><a href="#nav">Navigation</a><a href="#feedback">Feedback</a><a href="#charts">Charts</a><a href="#diff">Design vs build</a>
+  </nav>
+
+  <!-- COLOUR -->
+  <section class="block" id="colors">
+    <h2 class="sec">Colour</h2>
+    <p class="lead">One brand blue, cool neutrals, and fixed semantic colours. Severity, status and review colours always mean the same thing in badges, charts and legends. Ratios are WCAG 2.1 contrast against the background named.</p>
+    <h4>Brand</h4><div class="swatches" data-sw="#3b5bdb|Primary|--color-primary|White text 5.67:1;#364fc7|Primary hover|--color-primary-hover|Added;#2b44b8|Primary pressed|--color-primary-pressed|Added;#e5ebff|Primary soft|--color-primary-soft|Added"></div>
+    <h4>Neutrals</h4><div class="swatches" data-sw="#f3f5f9|Page|--color-page|App background;#ffffff|Surface|--color-surface|Cards, inputs;#f8f9fb|Surface subtle|--color-surface-subtle|Empty states;#e4e8f0|Secondary|--color-secondary|Secondary buttons;#cfd6e4|Border|--color-border|Decorative only;#868e96|Border strong|--color-border-strong|Inputs, 3.32:1;#1d2433|Text|--color-text|15.5:1 on white;#667085|Text muted|--color-text-muted|4.97:1 on white"></div>
+    <h4>Severity (chart fill · badge background · badge text)</h4><div class="swatches" data-sw="#d6336c|Critical|--sev-critical|Badge text #a61e4d on #ffe3ec, 5.99:1;#f76707|High|--sev-high|Badge text #a33b05 on #ffe8cc, 5.55:1;#f59f00|Medium|--sev-medium|Badge text #7a4f00 on #fff3bf, 6.39:1;#2f9e44|Low|--sev-low|Badge text #1b6b2e on #d3f9d8, 5.74:1"></div>
+    <h4>Priority</h4><div class="swatches" data-sw="#212529|P1|--prio-p1|Chart fill;#495057|P2|--prio-p2|Chart fill;#868e96|P3|--prio-p3|Chart fill;#ced4da|P4|--prio-p4|Chart fill (value label carries the number)"></div>
+    <h4>Status, review and test result</h4><div class="swatches" data-sw="#3b5bdb|Open|--status-open|;#2f9e44|Resolved|--status-resolved|;#868e96|Closed|--status-closed|;#f59f00|Pending review|--review-pending|Text #7a4f00 on #fff3bf;#2f9e44|Accepted|--review-accepted|Text #1b6b2e on #d3f9d8;#1c7ed6|Edited|--review-edited|Text #1450a3 on #d0ebff;#2f9e44|Pass|--result-pass|Planned module;#d6336c|Fail|--result-fail|Planned module;#868e96|Blocked|--result-blocked|Planned module"></div>
+    <h4>Feedback</h4><div class="swatches" data-sw="#d3f9d8|Success background|--color-success-bg|Text #1b6b2e, 5.74:1;#c2255c|Error|--color-error|5.66:1 on white;#fff0f6|Error background|--color-error-bg|;#fff4e6|Warning background|--color-warning-bg|Duplicate warning;#f76707|Warning border|--color-warning-border|"></div>
+  </section>
+
+  <!-- TYPE -->
+  <section class="block" id="type">
+    <h2 class="sec">Typography</h2>
+    <p class="lead">One family. The app renders the system UI font (Segoe UI on Windows); use <b>Inter</b> in Figma, which has near-identical metrics and is available everywhere. Sentence case everywhere, no all-caps labels in the product.</p>
+    <div class="spec">
+      <div class="type-row"><code>display · 24/32 · 700</code><code>Stat numbers</code><span style="font-size:24px;line-height:32px;font-weight:700">12</span></div>
+      <div class="type-row"><code>heading-1 · 22/28 · 700</code><code>App title</code><span style="font-size:22px;line-height:28px;font-weight:700">QA Assistant · AI Bug Triage</span></div>
+      <div class="type-row"><code>heading-2 · 18/24 · 700</code><code>Section, form title</code><span style="font-size:18px;line-height:24px;font-weight:700">Report a bug</span></div>
+      <div class="type-row"><code>heading-3 · 16/22 · 700</code><code>Bug card title</code><span style="font-size:16px;line-height:22px;font-weight:700">#9 API returns 500 for empty body</span></div>
+      <div class="type-row"><code>title-card · 15/20 · 700</code><code>Chart card title</code><span style="font-size:15px;line-height:20px;font-weight:700">Bugs created over time</span></div>
+      <div class="type-row"><code>body-large · 16/24 · 400</code><code>Inputs, buttons</code><span style="font-size:16px;line-height:24px">Correct password gives an invalid credentials error.</span></div>
+      <div class="type-row"><code>body · 14/20 · 400</code><code>Detail text, tables</code><span style="font-size:14px;line-height:20px">Reported by Sara Adel on 30 Nov 2026</span></div>
+      <div class="type-row"><code>label · 13/18 · 600</code><code>Form labels</code><span style="font-size:13px;line-height:18px;font-weight:600">Steps to reproduce</span></div>
+      <div class="type-row"><code>body-small · 13/18 · 400</code><code>Muted metadata</code><span class="muted">Confidence 73% · Suggested owner: Backend Team</span></div>
+      <div class="type-row"><code>caption · 12/16 · 400</code><code>Stat labels, notes</code><span style="font-size:12px;line-height:16px;color:var(--color-text-muted)">Pending review</span></div>
+      <div class="type-row"><code>badge · 12/16 · 700</code><code>Badges</code><span><span class="badge b-High">High</span></span></div>
+      <div class="type-row"><code>micro · 11/14 · 400</code><code>Chart ticks</code><span style="font-size:11px;line-height:14px;color:var(--color-text-muted)">18 Nov</span></div>
+    </div>
+  </section>
+
+  <!-- SPACE -->
+  <section class="block" id="space">
+    <h2 class="sec">Spacing, radius, elevation and layout</h2>
+    <p class="lead">A 4px base. Cards use 16px padding and sit 12px apart. Content is centred with a 1000px maximum width and 20px page padding; analytics uses a 6-column grid.</p>
+    <div class="grid-auto">
+      <div class="spec"><h3 style="margin-bottom:10px">Spacing</h3>
+        <div class="space-row"><span style="width:70px">space-1</span><span class="space-bar" style="width:4px"></span>4px · icon gaps</div>
+        <div class="space-row"><span style="width:70px">space-2</span><span class="space-bar" style="width:8px"></span>8px · button groups, filters</div>
+        <div class="space-row"><span style="width:70px">space-3</span><span class="space-bar" style="width:12px"></span>12px · grid gap, card spacing</div>
+        <div class="space-row"><span style="width:70px">space-4</span><span class="space-bar" style="width:16px"></span>16px · card padding</div>
+        <div class="space-row"><span style="width:70px">space-5</span><span class="space-bar" style="width:20px"></span>20px · page padding</div>
+        <div class="space-row"><span style="width:70px">space-6</span><span class="space-bar" style="width:24px"></span>24px · auth card padding</div>
+        <div class="space-row"><span style="width:70px">space-8</span><span class="space-bar" style="width:32px"></span>32px · section spacing</div>
+        <div class="space-row"><span style="width:70px">space-10</span><span class="space-bar" style="width:40px"></span>40px · auth page top</div>
+      </div>
+      <div class="spec"><h3 style="margin-bottom:10px">Radius and elevation</h3>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:12px;text-align:center">
+          <div><div class="radius-box" style="border-radius:4px"></div>sm 4</div><div><div class="radius-box" style="border-radius:6px"></div>md 6</div><div><div class="radius-box" style="border-radius:8px"></div>lg 8</div><div><div class="radius-box" style="border-radius:10px"></div>xl 10</div><div><div class="radius-box" style="border-radius:999px"></div>pill</div>
+        </div>
+        <p class="muted" style="margin-top:14px">shadow-card: 0 1px 3px #00000011 (cards, tiles)<br>shadow-menu: 0 8px 24px #1018281f (user menu)</p>
+      </div>
+      <div class="spec"><h3 style="margin-bottom:10px">Layout and breakpoints</h3>
+        <p style="font-size:14px">Content max width 1000px · page padding 20px · gap 12px.</p>
+        <table class="table"><thead><tr><th>Width</th><th>Behaviour</th></tr></thead><tbody>
+          <tr><td>&gt; 900px</td><td>Analytics 6-col grid (cards span 2, 3 or 6). Stat tiles 5 across.</td></tr>
+          <tr><td>≤ 900px</td><td>Analytics 2 columns.</td></tr>
+          <tr><td>≤ 700px</td><td>Stat tiles 2 across. Form and live panel stack. Filters stack.</td></tr>
+          <tr><td>≤ 620px</td><td>Analytics 1 column.</td></tr></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUTTONS -->
+  <section class="block" id="buttons">
+    <h2 class="sec">Buttons</h2>
+    <p class="lead">Height 38px (8px vertical padding, 16/22 text), radius 6px. One primary action per area. Focus is a 2px primary outline with 2px offset.</p>
+    <div class="spec">
+      <div class="state-row state-head"><span>Variant</span><span>Default</span><span>Hover</span><span>Focus</span><span>Pressed</span><span>Disabled</span><span>Loading</span></div>
+      <div class="state-row"><span class="label" style="margin:0">Primary</span><span class="btn">Submit bug</span><span class="btn is-hover">Submit bug</span><span class="btn is-focus">Submit bug</span><span class="btn is-active">Submit bug</span><span class="btn is-disabled">Submit bug</span><span class="btn is-disabled"><span class="spinner"></span>Submitting…</span></div>
+      <div class="state-row"><span class="label" style="margin:0">Secondary</span><span class="btn secondary">Edit</span><span class="btn secondary is-hover">Edit</span><span class="btn secondary is-focus">Edit</span><span class="btn secondary is-active">Edit</span><span class="btn secondary is-disabled">Edit</span><span></span></div>
+      <div class="state-row"><span class="label" style="margin:0">Small</span><span class="btn sm">New test case</span><span class="btn sm is-hover">New test case</span><span class="btn sm is-focus">New test case</span><span class="btn sm secondary">Deactivate</span><span class="btn sm is-disabled">Link bug</span><span></span></div>
+      <div class="state-row"><span class="label" style="margin:0">Link</span><span class="btn link">Remove</span><span class="btn link is-hover" style="text-decoration-thickness:2px">Remove</span><span class="btn link is-focus">Remove</span><span></span><span></span><span></span></div>
+      <div class="state-row"><span class="label" style="margin:0">Tab</span><span class="btn tab">Submit bug</span><span class="btn tab is-hover">Submit bug</span><span class="btn tab is-focus">Submit bug</span><span class="btn tab on">Review bugs <span class="sr-only">(selected)</span></span><span></span><span></span></div>
+    </div>
+    <div class="do-dont" style="margin-top:12px"><div class="do"><b>Do</b><ul><li>Name the action: “Accept AI suggestion”, “Save decision”.</li><li>Keep Cancel as secondary next to the primary.</li></ul></div><div class="dont"><b>Don’t</b><ul><li>Put two primary buttons side by side.</li><li>Hide disabled reasons; show a help line under the form.</li></ul></div></div>
+  </section>
+
+  <!-- INPUTS -->
+  <section class="block" id="inputs">
+    <h2 class="sec">Form inputs</h2>
+    <p class="lead">Label above the field (13/18 semibold), required fields marked with a red asterisk, help and error text below (12px). Input border uses <code>border-strong</code> so the field edge meets the 3:1 non-text contrast rule.</p>
+    <div class="spec inputs-grid">
+      <label>Default<input placeholder="Short summary of the problem"></label>
+      <label>Hover<input class="input is-hover" value="Login fails"></label>
+      <label>Focus<input class="input is-focus" value="Login fails with valid"></label>
+      <label>Filled<input value="Login fails with valid credentials"></label>
+      <label class="field-error">Error <span class="req">*</span><input class="input is-error" value="ab"><span class="err">Title needs at least 3 characters.</span></label>
+      <label>Disabled<input value="QA Engineer" disabled><span class="help">Set by an administrator.</span></label>
+      <label>Textarea<textarea rows="3">1. Open the login page
+2. Enter valid credentials</textarea></label>
+      <label>Select<select><option>Critical</option><option selected>High</option><option>Medium</option><option>Low</option></select></label>
+      <label>Search<input placeholder="Search bugs…"></label>
+      <label>Password<input type="password" value="prototype-value"><span class="help">At least 8 characters.</span></label>
+    </div>
+  </section>
+
+  <!-- BADGES -->
+  <section class="block" id="badges">
+    <h2 class="sec">Badges and pills</h2>
+    <p class="lead">Pill shape, 12/16 bold. The design uses the <b>soft</b> variant, which passes WCAG AA. The built app currently uses the <b>solid</b> variant; High, Medium and Low fail AA with white text (3.04, 2.13, 3.45:1).</p>
+    <div class="spec">
+      <h4 style="margin-top:0">Severity · soft (recommended)</h4><div class="chips"><span class="badge b-Critical">Critical</span><span class="badge b-High">High</span><span class="badge b-Medium">Medium</span><span class="badge b-Low">Low</span></div>
+      <h4>Severity · solid (as built today)</h4><div class="chips"><span class="badge solid b-Critical">Critical</span><span class="badge solid b-High">High</span><span class="badge solid b-Medium">Medium</span><span class="badge solid b-Low">Low</span><span class="badge solid b-prio">P2</span><span class="badge solid b-cat">Functional</span></div>
+      <h4>Priority and category</h4><div class="chips"><span class="badge b-prio">P1</span><span class="badge b-prio">P2</span><span class="badge b-prio">P3</span><span class="badge b-prio">P4</span><span class="badge b-cat">Functional</span><span class="badge b-cat">API</span><span class="badge b-cat">Security</span><span class="badge b-cat">Performance</span><span class="badge b-cat">UI/UX</span><span class="badge b-cat">Compatibility</span><span class="badge b-cat">Localization</span><span class="badge b-cat">Deployment</span></div>
+      <h4>Bug status</h4><div class="chips"><span class="badge b-Open">Open</span><span class="badge b-Resolved">Resolved</span><span class="badge b-Closed">Closed</span></div>
+      <h4>Review state</h4><div class="chips"><span class="rev pending">pending</span><span class="rev accepted">accepted</span><span class="rev edited">edited</span></div>
+      <h4>Test result (planned module)</h4><div class="chips"><span class="badge b-Pass">Pass</span><span class="badge b-Fail">Fail</span><span class="badge b-Blocked">Blocked</span><span class="badge b-NotRun">Not run</span></div>
+    </div>
+  </section>
+
+  <!-- CARDS -->
+  <section class="block" id="cards">
+    <h2 class="sec">Cards</h2>
+    <p class="lead">White surface, radius 10, padding 16, shadow-card. Cards group one subject: a stat, a chart, a bug, a form.</p>
+    <div class="demo-frame">
+      <div class="stats" style="max-width:640px"><div class="stat"><b>12</b><span>Total bugs</span></div><div class="stat"><b>9</b><span>Open</span></div><div class="stat"><b>3</b><span>Pending review</span></div><div class="stat"><b>2</b><span>Critical</span></div><div class="stat"><b>55.6%</b><span>AI acceptance rate</span></div></div>
+      <div class="grid2">
+        <article class="card"><div class="bughead"><h3>#9 API returns 500 for empty body</h3><span class="rev pending">pending</span></div><p class="muted">POST without a body returns an internal server error.</p><div class="chips"><span class="badge b-High">High</span> <span class="badge b-prio">P2</span> <span class="badge b-cat">API</span></div><p class="muted">AI summary: API returns 500 for empty body. POST without a body returns an internal server error. · Suggested owner: Backend Team · Confidence 70%</p><div class="actions"><button>Accept AI suggestion</button><button class="secondary">Edit</button></div><div class="actions small">Status: <select><option>Open</option></select></div></article>
+        <article class="card"><div class="bughead"><h3>#2 Cannot login with valid credentials</h3><span class="rev accepted">accepted</span></div><p class="muted">User enters the correct password but login fails with invalid credentials.</p><div class="chips"><span class="badge b-High">High</span> <span class="badge b-prio">P2</span> <span class="badge b-cat">Functional</span></div><div class="dup"><b>⚠ Possible duplicate of:</b> #1 (55%)</div><div class="actions small">Status: <select><option>Open</option></select></div></article>
+        <article class="card"><div class="bughead"><h3>#8 Docker container fails to start</h3><span class="rev edited">edited</span></div><div class="chips"><span class="badge b-Critical">Critical</span> <span class="badge b-prio">P1</span> <span class="badge b-cat">Deployment</span><span class="muted">&nbsp;(AI said High/P2/Deployment)</span></div><p class="muted">Edited bugs show the AI’s original values next to the decision.</p></article>
+        <section class="card an-card"><div class="an-head"><div><h3>Severity</h3><p class="muted an-sub">Chart card: title, one-line subtitle, chart, optional note</p></div></div><p class="an-empty">No bugs yet. Charts appear once bugs are submitted.</p></section>
+      </div>
+    </div>
+  </section>
+
+  <!-- TABLES -->
+  <section class="block" id="tables">
+    <h2 class="sec">Tables</h2>
+    <p class="lead">Used by the planned Test cases and Manage users screens. 12px semibold muted headers, 14px cells, 1px row dividers, hover and selected rows. Wrap in <code>.table-wrap</code> so narrow screens scroll the table, not the page.</p>
+    <div class="card table-wrap"><table class="table"><thead><tr><th>ID</th><th>Title</th><th>Last result</th><th>Linked bugs</th><th>Last run</th></tr></thead><tbody>
+      <tr><td><a href="#">TC-001</a></td><td>Login with valid credentials</td><td><span class="badge b-Fail">Fail</span></td><td><a href="#">#1</a>, <a href="#">#2</a></td><td class="muted">12 Nov 2026 · Sara Adel</td></tr>
+      <tr class="is-hover"><td><a href="#">TC-002</a></td><td>Search treats quotes as plain text <span class="muted">(hover)</span></td><td><span class="badge b-Pass">Pass</span></td><td><a href="#">#3</a></td><td class="muted">20 Nov 2026 · Omar Hassan</td></tr>
+      <tr class="is-selected"><td><a href="#">TC-007</a></td><td>Container starts with documented variables <span class="muted">(selected)</span></td><td><span class="badge b-Blocked">Blocked</span></td><td><a href="#">#8</a></td><td class="muted">30 Nov 2026 · Mona Fathy</td></tr>
+      <tr><td><a href="#">TC-010</a></td><td>Export bug list to CSV</td><td><span class="badge b-NotRun">Not run</span></td><td class="muted">None</td><td class="muted">Never run</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <!-- NAV -->
+  <section class="block" id="nav">
+    <h2 class="sec">Navigation</h2>
+    <p class="lead">A single header and a row of tabs. The MVP header shows the team name; with authentication (planned) the right side becomes the signed-in user, opening a menu with Profile, Manage users (Admin only) and Sign out.</p>
+    <div class="demo-frame">
+      <h4 style="margin-top:0">Header · MVP (as built)</h4>
+      <header class="app-header"><h1>QA Assistant · AI Bug Triage</h1><span class="muted">Bug Busters1 · DEPI</span></header>
+      <h4>Header · with sign-in (planned)</h4>
+      <header class="app-header"><h1>QA Assistant · AI Bug Triage</h1><div class="right"><button class="user-chip"><span class="avatar">LM</span>Laila Mostafa <span class="role">· Admin</span></button></div></header>
+      <div style="display:flex;justify-content:flex-end"><div class="menu static" role="menu"><button role="menuitem">My profile</button><button role="menuitem" class="is-hover">Manage users</button><hr><button role="menuitem">Sign out</button></div></div>
+      <h4>Tabs</h4>
+      <nav class="tabs"><button class="tab">Submit bug</button><button class="tab on">Review bugs</button><button class="tab">Test cases <span class="tag">Planned</span></button></nav>
+      <h4>Breadcrumb (planned detail pages)</h4>
+      <p class="crumb"><a href="#">Review bugs</a> / #2</p>
+    </div>
+  </section>
+
+  <!-- FEEDBACK -->
+  <section class="block" id="feedback">
+    <h2 class="sec">Feedback and states</h2>
+    <p class="lead">Every data view has a loading, empty and error state. Messages say what happened and what to do next, in plain language, never raw server output.</p>
+    <div class="grid-auto">
+      <div><h4 style="margin-top:0">Success flash</h4><div class="flash">Bug #11 created. AI suggested High / P2 / Functional.</div></div>
+      <div><h4 style="margin-top:0">Error alert</h4><div class="alert-error">The bug was not saved because the server did not respond. Your text is still here, so you can try again.</div></div>
+      <div><h4 style="margin-top:0">Duplicate warning</h4><div class="dup"><b>Possible duplicates</b><div>#1 Login fails with valid credentials <span class="muted">(57% similar)</span></div></div></div>
+      <div><h4 style="margin-top:0">Empty state</h4><p class="an-empty">No reviewed bugs yet. Agreement appears after the first accept or edit.</p></div>
+      <div><h4 style="margin-top:0">Loading</h4><p class="muted">Loading analytics…</p></div>
+      <div><h4 style="margin-top:0">Live AI panel, idle</h4><div class="card" style="margin:0"><h2>AI suggestion (live)</h2><p class="muted">Start typing a title and description to see the AI triage.</p></div></div>
+    </div>
+  </section>
+
+  <!-- CHARTS -->
+  <section class="block" id="charts">
+    <h2 class="sec">Chart components</h2>
+    <p class="lead">Rendered from the prototype’s sample data with the same code paths as the app’s Analytics dashboard. Rules: one colour meaning per series, direct value labels, a written note under charts that could be misread (agreement is not accuracy; duplicate flags are not precision).</p>
+    <div class="an-grid" id="charts-host"></div>
+  </section>
+
+  <!-- DIFF -->
+  <section class="block" id="diff">
+    <h2 class="sec">Design vs build</h2>
+    <p class="lead">Where this design differs from the current React code. Each row is a small frontend change, listed so the team can decide whether to adopt it.</p>
+    <div class="card table-wrap"><table class="table diff"><thead><tr><th>Element</th><th>Built today</th><th>Design</th><th>Why</th></tr></thead><tbody>
+      <tr><td>Severity, priority, category badges</td><td>Solid fill, white text</td><td>Soft tint, dark text</td><td>High/Medium/Low solid badges fail WCAG AA (3.04, 2.13, 3.45:1)</td></tr>
+      <tr><td>Input border</td><td>#cfd6e4 (1.46:1)</td><td>#868e96 (3.32:1)</td><td>WCAG 1.4.11 non-text contrast</td></tr>
+      <tr><td>Error text</td><td>#d6336c, raw server message</td><td>#c2255c, plain-language message</td><td>Contrast and clarity (NFR-30)</td></tr>
+      <tr><td>Focus</td><td>Browser default</td><td>2px primary outline, 2px offset</td><td>Visible keyboard focus (NFR-19)</td></tr>
+      <tr><td>Bug list when the backend is down</td><td>“No bugs found.”</td><td>Error alert with next step</td><td>Avoids a misleading empty state</td></tr>
+      <tr><td>Disabled Submit button</td><td>No explanation</td><td>Help line under the button</td><td>Users know why it is disabled</td></tr>
+      <tr><td>Bug title in the list</td><td>Plain text</td><td>Link to the bug detail page (planned)</td><td>NFR-19 lists a bug detail page</td></tr>
+    </tbody></table></div>
+  </section>
+</div>
+</div>
+<script src="data.js"></script>
+<script src="proto.js"></script>
+<script>
+  // colour swatches
+  document.querySelectorAll("[data-sw]").forEach((host) => {
+    host.innerHTML = host.dataset.sw.split(";").map((s) => {
+      const [hex, name, token, note] = s.split("|");
+      return `<div class="sw"><div class="chip" style="background:${hex}"></div><div class="meta"><b>${name}</b><code>${hex} · ${token}</code>${note ? `<div class="muted" style="font-size:11.5px;margin-top:2px">${note}</div>` : ""}</div></div>`;
+    }).join("");
+  });
+  // charts from the prototype sample data
+  const K = window.QA_KIT, a = K.compute(window.QA_DATA.bugs, 30), C = K.colors;
+  const col = (rows, pal) => rows.map((r) => Object.assign({}, r, { color: pal[r.key] }));
+  const card = (t, s, span, body) => `<section class="card an-card span${span}"><div class="an-head"><div><h3>${t}</h3><p class="muted an-sub">${s}</p></div></div>${body}</section>`;
+  document.getElementById("charts-host").innerHTML = [
+    card("Donut", "Bug status · parts of a whole, max 4 segments", 2, K.donut(col(a.status, C.status), a.total, { value: a.total, label: "bugs" })),
+    card("Vertical bars", "Severity · ordered categories", 2, K.bars(col(a.severity, C.severity))),
+    card("Vertical bars", "Priority · same component, priority palette", 2, K.bars(col(a.priority, C.priority))),
+    card("Daily columns", "Bugs created over time · discrete daily counts", 6, K.columns(a.created.series)),
+    card("Horizontal bars", "Category · long labels, single colour", 2, K.hbars(a.category, a.total)),
+    card("Funnel", "Review funnel · stages share one base", 2, K.funnel(a.funnel)),
+    card("Donut + score bars", "Duplicate detection", 2, K.duplicates(a.duplicates)),
+    card("Agreement matrix", "AI vs human severity · agreement, not accuracy", 3, K.matrix(a.agreement)),
+    card("Stacked histogram", "AI confidence by review outcome", 3, K.confidence(a.confidence)),
+  ].join("");
+</script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+{
+  "$description": "QA Assistant · AI Bug Triage design tokens (W3C Design Tokens / DTCG format). Values are taken from frontend/src/styles.css and frontend/src/Analytics.jsx; additions are marked in $description. Import with the Tokens Studio for Figma plugin or Figma's variable import.",
+  "color": {
+    "brand": {
+      "primary": { "$type": "color", "$value": "#3b5bdb", "$description": "Primary actions, active tab, chart accent. White text contrast 5.67:1." },
+      "primary-hover": { "$type": "color", "$value": "#364fc7", "$description": "Added: hover state for primary." },
+      "primary-pressed": { "$type": "color", "$value": "#2b44b8", "$description": "Added: pressed state for primary." },
+      "primary-soft": { "$type": "color", "$value": "#e5ebff", "$description": "Added: tinted background for selected and category items." }
+    },
+    "neutral": {
+      "page": { "$type": "color", "$value": "#f3f5f9", "$description": "Page background." },
+      "surface": { "$type": "color", "$value": "#ffffff", "$description": "Cards, inputs." },
+      "surface-subtle": { "$type": "color", "$value": "#f8f9fb", "$description": "Empty states, KPI tiles inside cards." },
+      "track": { "$type": "color", "$value": "#f1f3f7", "$description": "Bar tracks, funnel rows." },
+      "secondary": { "$type": "color", "$value": "#e4e8f0", "$description": "Secondary buttons, inactive tabs." },
+      "border": { "$type": "color", "$value": "#cfd6e4", "$description": "Decorative borders and dividers." },
+      "border-strong": { "$type": "color", "$value": "#868e96", "$description": "Added: input borders. 3.32:1 on white, meets WCAG 1.4.11." },
+      "text": { "$type": "color", "$value": "#1d2433", "$description": "Primary text. 15.5:1 on white." },
+      "text-secondary": { "$type": "color", "$value": "#344054", "$description": "Legends, labels inside charts." },
+      "text-muted": { "$type": "color", "$value": "#667085", "$description": "Secondary text. 4.97:1 on white, 4.56:1 on page." },
+      "chart-muted": { "$type": "color", "$value": "#dee2e6", "$description": "Empty donut ring, 'not flagged' segment." }
+    },
+    "feedback": {
+      "success-bg": { "$type": "color", "$value": "#d3f9d8" },
+      "success-text": { "$type": "color", "$value": "#1b6b2e" },
+      "error": { "$type": "color", "$value": "#c2255c", "$description": "Error text. 5.66:1 on white (the app uses #d6336c, 4.62:1)." },
+      "error-bg": { "$type": "color", "$value": "#fff0f6" },
+      "warning-bg": { "$type": "color", "$value": "#fff4e6", "$description": "Duplicate warning background." },
+      "warning-border": { "$type": "color", "$value": "#f76707" },
+      "focus": { "$type": "color", "$value": "#3b5bdb", "$description": "Added: 2px focus ring with 2px offset." }
+    },
+    "severity": {
+      "critical": { "$type": "color", "$value": "#d6336c" },
+      "high": { "$type": "color", "$value": "#f76707" },
+      "medium": { "$type": "color", "$value": "#f59f00" },
+      "low": { "$type": "color", "$value": "#2f9e44" },
+      "critical-soft-bg": { "$type": "color", "$value": "#ffe3ec", "$description": "Added: accessible badge variant." },
+      "critical-soft-text": { "$type": "color", "$value": "#a61e4d", "$description": "5.99:1 on its soft background." },
+      "high-soft-bg": { "$type": "color", "$value": "#ffe8cc" },
+      "high-soft-text": { "$type": "color", "$value": "#a33b05", "$description": "5.55:1." },
+      "medium-soft-bg": { "$type": "color", "$value": "#fff3bf" },
+      "medium-soft-text": { "$type": "color", "$value": "#7a4f00", "$description": "6.39:1." },
+      "low-soft-bg": { "$type": "color", "$value": "#d3f9d8" },
+      "low-soft-text": { "$type": "color", "$value": "#1b6b2e", "$description": "5.74:1." }
+    },
+    "priority": {
+      "p1": { "$type": "color", "$value": "#212529" },
+      "p2": { "$type": "color", "$value": "#495057" },
+      "p3": { "$type": "color", "$value": "#868e96" },
+      "p4": { "$type": "color", "$value": "#ced4da" },
+      "badge-bg": { "$type": "color", "$value": "#e9ecef" },
+      "badge-text": { "$type": "color", "$value": "#343a40", "$description": "9.7:1." }
+    },
+    "status": {
+      "open": { "$type": "color", "$value": "#3b5bdb" },
+      "resolved": { "$type": "color", "$value": "#2f9e44" },
+      "closed": { "$type": "color", "$value": "#868e96" }
+    },
+    "review": {
+      "pending": { "$type": "color", "$value": "#f59f00" },
+      "pending-bg": { "$type": "color", "$value": "#fff3bf" },
+      "pending-text": { "$type": "color", "$value": "#7a4f00" },
+      "accepted": { "$type": "color", "$value": "#2f9e44" },
+      "accepted-bg": { "$type": "color", "$value": "#d3f9d8" },
+      "accepted-text": { "$type": "color", "$value": "#1b6b2e" },
+      "edited": { "$type": "color", "$value": "#1c7ed6" },
+      "edited-bg": { "$type": "color", "$value": "#d0ebff" },
+      "edited-text": { "$type": "color", "$value": "#1450a3" }
+    },
+    "test-result": {
+      "pass": { "$type": "color", "$value": "#2f9e44", "$description": "Planned module (FR-TC-02)." },
+      "fail": { "$type": "color", "$value": "#d6336c" },
+      "blocked": { "$type": "color", "$value": "#868e96" },
+      "not-run": { "$type": "color", "$value": "#ced4da" }
+    }
+  },
+  "font": {
+    "family": {
+      "base": { "$type": "fontFamily", "$value": ["Inter", "Segoe UI", "system-ui", "Arial", "sans-serif"], "$description": "The app uses the system UI font (Segoe UI on Windows). Use Inter in Figma." }
+    },
+    "weight": {
+      "regular": { "$type": "fontWeight", "$value": 400 },
+      "semibold": { "$type": "fontWeight", "$value": 600 },
+      "bold": { "$type": "fontWeight", "$value": 700 }
+    }
+  },
+  "typography": {
+    "display": { "$type": "typography", "$value": { "fontFamily": "{font.family.base}", "fontSize": "24px", "fontWeight": 700, "lineHeight": "32px", "letterSpacing": "0px" }, "$description": "Stat tile numbers." },
+    "heading-1": { "$type": "typography", "$value": { "fontFamily": "{font.family.base}", "fontSize": "22px", "fontWeight": 700, "lineHeight": "28px", "letterSpacing": "0px" }, "$description": "App title." },
+    "heading-2": { "$type": "typography", "$value": { "fontFamily": "{font.family.base}", "fontSize": "18px", "fontWeight": 700, "lineHeight": "24px", "letterSpacing": "0px" }, "$description": "Section and form titles." },
+    "heading-3": { "$type": "typography", "$value": { "fontFamily": "{font.family.base}", "fontSize": "16px", "fontWeight": 700, "lineHeight": "22px", "letterSpacing": "0px" }, "$description": "Bug card titles." },
+    "title-card": { "$type": "typography", "$value": { "fontFamily": "{font.family.base}", "fontSize": "15px", "fontWeight": 700, "lineHeight": "20px", "letterSpacing": "0px" }, "$description": "Chart card titles." },
+    "body-large": { "$type": "typography", "$value": { "fontFamily": "{font.family.base}", "fontSize": "16px", "fontWeight": 400, "lineHeight": "24px", "letterSpacing": "0px" }, "$description": "Inputs, buttons, body text." },
+    "body": { "$type": "typography", "$value": { "fontFamily": "{font.family.base}", "fontSize": "14px", "fontWeight": 400, "lineHeight": "20px", "letterSpacing": "0px" } },
+    "label": { "$type": "typography", "$value": { "fontFamily": "{font.family.base}", "fontSize": "13px", "fontWeight": 600, "lineHeight": "18px", "letterSpacing": "0px" }, "$description": "Form labels." },
+    "body-small": { "$type": "typography", "$value": { "fontFamily": "{font.family.base}", "fontSize": "13px", "fontWeight": 400, "lineHeight": "18px", "letterSpacing": "0px" }, "$description": "Muted metadata, legends." },
+    "caption": { "$type": "typography", "$value": { "fontFamily": "{font.family.base}", "fontSize": "12px", "fontWeight": 400, "lineHeight": "16px", "letterSpacing": "0px" }, "$description": "Stat labels, chart notes." },
+    "badge": { "$type": "typography", "$value": { "fontFamily": "{font.family.base}", "fontSize": "12px", "fontWeight": 700, "lineHeight": "16px", "letterSpacing": "0px" } },
+    "micro": { "$type": "typography", "$value": { "fontFamily": "{font.family.base}", "fontSize": "11px", "fontWeight": 400, "lineHeight": "14px", "letterSpacing": "0px" }, "$description": "Chart ticks and axis captions." }
+  },
+  "space": {
+    "1": { "$type": "dimension", "$value": "4px" },
+    "2": { "$type": "dimension", "$value": "8px" },
+    "3": { "$type": "dimension", "$value": "12px" },
+    "4": { "$type": "dimension", "$value": "16px" },
+    "5": { "$type": "dimension", "$value": "20px" },
+    "6": { "$type": "dimension", "$value": "24px" },
+    "8": { "$type": "dimension", "$value": "32px" },
+    "10": { "$type": "dimension", "$value": "40px" }
+  },
+  "radius": {
+    "sm": { "$type": "dimension", "$value": "4px", "$description": "Duplicate warning." },
+    "md": { "$type": "dimension", "$value": "6px", "$description": "Buttons, inputs, matrix cells." },
+    "lg": { "$type": "dimension", "$value": "8px", "$description": "Flash messages, empty states, funnel rows." },
+    "xl": { "$type": "dimension", "$value": "10px", "$description": "Cards and stat tiles." },
+    "pill": { "$type": "dimension", "$value": "999px", "$description": "Badges." }
+  },
+  "shadow": {
+    "card": { "$type": "shadow", "$value": { "color": "#00000011", "offsetX": "0px", "offsetY": "1px", "blur": "3px", "spread": "0px" } },
+    "menu": { "$type": "shadow", "$value": { "color": "#1018281f", "offsetX": "0px", "offsetY": "8px", "blur": "24px", "spread": "0px" }, "$description": "Added: user menu (planned)." }
+  },
+  "layout": {
+    "content-max-width": { "$type": "dimension", "$value": "1000px" },
+    "page-padding": { "$type": "dimension", "$value": "20px" },
+    "grid-gap": { "$type": "dimension", "$value": "12px" },
+    "breakpoint-tablet": { "$type": "dimension", "$value": "900px", "$description": "Analytics grid: 6 to 2 columns." },
+    "breakpoint-mobile": { "$type": "dimension", "$value": "700px", "$description": "Stat tiles 2 columns; submit form stacks." },
+    "breakpoint-small": { "$type": "dimension", "$value": "620px", "$description": "Analytics grid: 1 column." },
+    "control-height": { "$type": "dimension", "$value": "38px", "$description": "Buttons and inputs (8px padding + 16px text + borders)." }
+  }
+}
