@@ -15,7 +15,7 @@ The demo is shared in one of these ways. None of them exposes the API to the net
 | **Live demo on the presenter's laptop** (section 3) | Discussion and final presentation | Backend on `127.0.0.1` and frontend on `localhost`: this computer only |
 | **Screen share** of that demo in Teams, Google Meet or Zoom (free tiers) | Remote reviewers | Viewers see pixels only and cannot call the API |
 | **Recorded walkthrough** (section 4 as the script) | Asynchronous review, or a fallback if the live demo fails | A video file |
-| **Static material:** `design/prototype/index.html` (clickable prototype, no backend), `design/mockups/`, the screenshots in `docs/testing/evidence/phase6/` | Sending something reviewers can open themselves | Static files, no API |
+| **Static material:** screenshots of the read-only demo in `docs/testing/evidence/final-demo/` (section 6), the test screenshots in `docs/testing/evidence/phase6/`, and the design files: `design/prototype/index.html` (clickable HTML prototype, no backend) and `design/mockups/` (exported designs, not screenshots of the app) | Sending something reviewers can open themselves | Static files, no API |
 
 Before any public deployment, the team would need at least:
 - authentication and RBAC (FR-AUTH-01..03)
@@ -82,3 +82,19 @@ Step 8 needs the backend restarted. Use the same command **without** `-Fresh` so
 | "Could not load statistics / bugs … Check that the backend is running" | The backend window was closed or crashed. Re-run the script (without `-Fresh`), then click **Retry**. |
 | "Port … is already in use" | Another copy is running. Use it, or stop it, or pass other ports. |
 | Dashboard shows a number other than 6 right after `-Fresh` | Stop. `backend/qa_triage.db` may have been changed. Compare it with the newest backup in `backend/backups/` before going on. |
+
+## 6. Screenshots of the demo
+
+Captured on 3 December 2026 from the local Public Demo Mode (`DEMO_MODE` on, six demo bugs). These are screenshots of the real app. Every image in the project is listed in [docs/IMAGE_INDEX.md](../IMAGE_INDEX.md).
+
+| Walkthrough step | Screenshot |
+|---|---|
+| 1. Dashboard and the 9 analytics charts | [01-dashboard-analytics.png](../testing/evidence/final-demo/desktop/01-dashboard-analytics.png) |
+| 2–3. Live AI suggestion: crash/data-loss text in Actual result gives Critical / P1 | [04-ai-preview-sample-bug.png](../testing/evidence/final-demo/desktop/04-ai-preview-sample-bug.png) |
+| 6–7. Review bugs: the six demo bugs, accepted / edited / pending | [02-bug-list-six-demo-bugs.png](../testing/evidence/final-demo/desktop/02-bug-list-six-demo-bugs.png), [03-review-cards-edited-accepted-pending.png](../testing/evidence/final-demo/desktop/03-review-cards-edited-accepted-pending.png) |
+| Read-only demo: banner, Submit disabled, no Accept/Edit, status locked | [05-read-only-banner-and-disabled-submit.png](../testing/evidence/final-demo/desktop/05-read-only-banner-and-disabled-submit.png) |
+| 9. Phone view at 375 px | [06-mobile-375-dashboard-top.png](../testing/evidence/final-demo/mobile/06-mobile-375-dashboard-top.png) |
+
+In the public demo, steps 5, 6 and 8 cannot save anything. Run those on the local demo (section 3).
+
+The mockups in `design/mockups/` are designs exported from the HTML prototype, not screenshots of the app. Frames 09–16 are planned screens the MVP does not have.
