@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
-from . import ai
+from . import ai, analytics
 from .db import Base, engine, get_db
 from .models import Bug
 
@@ -41,6 +41,16 @@ class ReviewIn(BaseModel):
     severity: Optional[Severity] = None
     priority: Optional[Priority] = None
     category: Optional[str] = None
+
+    @field_validator("category", mode="before")
+    @classmethod
+    def known_category(cls, value):
+        """Only the categories the model can suggest; blank still means "not supplied"."""
+        if isinstance(value, str):
+            value = value.strip() or None
+        if value is not None and value not in ai.CATEGORY_TEAM:
+            raise ValueError(f"category must be one of: {', '.join(ai.CATEGORY_TEAM)}")
+        return value
 
 
 class StatusIn(BaseModel):
@@ -165,3 +175,9 @@ def stats(db: Session = Depends(get_db)):
         # KPI "Recommendation Acceptance Rate" from the KPI doc
         "acceptance_rate": round(100 * len(accepted) / len(reviewed), 1) if reviewed else None,
     }
+
+
+@app.get("/api/analytics")
+def get_analytics(days: int = Query(30, ge=7, le=365), db: Session = Depends(get_db)):
+    """Chart data for the dashboard. /api/stats stays as it is; see app/analytics.py."""
+    return analytics.compute(db.scalars(select(Bug)).all(), days=days)

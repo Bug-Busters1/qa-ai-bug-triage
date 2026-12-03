@@ -1,5 +1,7 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState } from "react";
 import { api } from "./api.js";
+import { titleHint, previewKey, TITLE_MIN, TITLE_MAX, DESCRIPTION_MIN } from "./errors.js";
+import Analytics from "./Analytics.jsx";
 
 const SEVERITIES = ["Critical", "High", "Medium", "Low"];
 const PRIORITIES = ["P1", "P2", "P3", "P4"];
@@ -9,16 +11,28 @@ const Badge = ({ kind, children }) => <span className={`badge ${kind}`}>{childre
 
 function Dashboard({ refreshKey }) {
   const [s, setS] = useState(null);
-  useEffect(() => { api.stats().then(setS).catch(() => {}); }, [refreshKey]);
-  if (!s) return null;
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    let live = true;
+    api.stats()
+      .then((d) => { if (live) { setS(d); setErr(""); } })
+      .catch((ex) => { if (live) { setS(null); setErr(`Could not load statistics. ${ex.message}`); } });
+    return () => { live = false; };
+  }, [refreshKey]);
   return (
-    <div className="stats" data-testid="stats">
-      <div className="stat"><b>{s.total}</b><span>Total bugs</span></div>
-      <div className="stat"><b>{s.by_status.Open || 0}</b><span>Open</span></div>
-      <div className="stat"><b>{s.pending_review}</b><span>Pending review</span></div>
-      <div className="stat"><b>{s.by_severity.Critical || 0}</b><span>Critical</span></div>
-      <div className="stat"><b>{s.acceptance_rate == null ? "-" : s.acceptance_rate + "%"}</b><span>AI acceptance rate</span></div>
-    </div>
+    <>
+      {err && <p className="card error" role="alert" data-testid="stats-error">{err}</p>}
+      {s && (
+        <div className="stats" data-testid="stats">
+          <div className="stat"><b>{s.total}</b><span>Total bugs</span></div>
+          <div className="stat"><b>{s.by_status.Open || 0}</b><span>Open</span></div>
+          <div className="stat"><b>{s.pending_review}</b><span>Pending review</span></div>
+          <div className="stat"><b>{s.by_severity.Critical || 0}</b><span>Critical</span></div>
+          <div className="stat"><b>{s.acceptance_rate == null ? "-" : s.acceptance_rate + "%"}</b><span>AI acceptance rate</span></div>
+        </div>
+      )}
+      <Analytics refreshKey={refreshKey} />
+    </>
   );
 }
 
@@ -26,28 +40,42 @@ function SubmitForm({ onCreated }) {
   const empty = { title: "", description: "", steps: "", expected: "", actual: "", environment: "", reporter: "" };
   const [f, setF] = useState(empty);
   const [sug, setSug] = useState(null);
+  const [sugState, setSugState] = useState("idle"); // idle | loading | ready | error
+  const [sugErr, setSugErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
-  const valid = f.title.trim().length >= 3 && f.description.trim().length >= 3;
+  const set = (k) => (e) => { setF({ ...f, [k]: e.target.value }); setErr(""); };
+  const hint = titleHint(f.title);
+  const valid = f.title.trim().length >= TITLE_MIN && f.title.length <= TITLE_MAX && f.description.trim().length >= DESCRIPTION_MIN;
+  const key = previewKey(f); // every field the backend model reads, incl. Actual result (BUG-001)
 
   useEffect(() => {
-    if (!valid) { setSug(null); return; }
-    const t = setTimeout(() => api.preview(f).then(setSug).catch(() => {}), 500);
-    return () => clearTimeout(t);
-  }, [f.title, f.description, f.steps]);
+    if (!valid) { setSug(null); setSugState("idle"); setSugErr(""); return; }
+    let live = true;
+    setSugState("loading"); // the shown suggestion is now stale until the new one arrives
+    const t = setTimeout(() => {
+      api.preview(f)
+        .then((s) => { if (live) { setSug(s); setSugState("ready"); setSugErr(""); } })
+        .catch((ex) => { if (live) { setSug(null); setSugState("error"); setSugErr(ex.message); } });
+    }, 500);
+    return () => { live = false; clearTimeout(t); };
+  }, [key, valid]);
 
   async function submit(e) {
     e.preventDefault(); setBusy(true); setErr("");
     try { const bug = await api.create(f); setF(empty); setSug(null); onCreated(bug); }
-    catch (ex) { setErr(ex.message); } finally { setBusy(false); }
+    catch (ex) { setErr(`Your report was not saved. ${ex.message}`); } finally { setBusy(false); }
   }
 
   return (
     <div className="grid2">
       <form className="card" onSubmit={submit}>
         <h2>Report a bug</h2>
-        <label>Title *<input value={f.title} onChange={set("title")} placeholder="Short summary" /></label>
+        <label>Title *<input value={f.title} onChange={set("title")} placeholder="Short summary" maxLength={TITLE_MAX}
+          aria-describedby="title-help" aria-invalid={hint ? "true" : undefined} /></label>
+        <p id="title-help" className={hint ? "help error" : "help muted"} data-testid="title-help">
+          {hint || `${TITLE_MIN}–${TITLE_MAX} characters`} · {f.title.length}/{TITLE_MAX}
+        </p>
         <label>Description *<textarea rows="3" value={f.description} onChange={set("description")} /></label>
         <label>Steps to reproduce<textarea rows="3" value={f.steps} onChange={set("steps")} placeholder="1. ... 2. ..." /></label>
         <div className="row">
@@ -58,13 +86,15 @@ function SubmitForm({ onCreated }) {
           <label>Environment<input value={f.environment} onChange={set("environment")} placeholder="Chrome 120 / Windows 11" /></label>
           <label>Reporter<input value={f.reporter} onChange={set("reporter")} /></label>
         </div>
-        {err && <p className="error">{err}</p>}
+        {err && <p className="error" role="alert" data-testid="submit-error">{err}</p>}
         <button disabled={!valid || busy}>{busy ? "Submitting..." : "Submit bug"}</button>
       </form>
-      <div className="card" data-testid="live-suggestion">
+      <div className="card" data-testid="live-suggestion" aria-live="polite">
         <h2>AI suggestion (live)</h2>
-        {!sug ? <p className="muted">Start typing a title and description to see the AI triage.</p> : (
-          <>
+        {sugState === "loading" && <p className="muted" data-testid="preview-updating">Updating suggestion…</p>}
+        {sugState === "error" && <p className="error" role="alert" data-testid="preview-error">AI suggestion unavailable. {sugErr}</p>}
+        {!sug ? (sugState === "idle" && <p className="muted">Start typing a title and description to see the AI triage.</p>) : (
+          <div className={sugState === "loading" ? "stale" : undefined}>
             <p><Badge kind={sug.severity}>{sug.severity}</Badge> <Badge kind="prio">{sug.priority}</Badge> <Badge kind="cat">{sug.category}</Badge></p>
             <p className="muted">Confidence {Math.round(sug.confidence * 100)}% · Suggested owner: {sug.assignee}</p>
             <p><b>Summary:</b> {sug.summary}</p>
@@ -74,7 +104,7 @@ function SubmitForm({ onCreated }) {
                 {sug.duplicates.map((d) => <div key={d.id}>#{d.id} {d.title} <span className="muted">({Math.round(d.score * 100)}% similar)</span></div>)}
               </div>
             )}
-          </>
+          </div>
         )}
       </div>
     </div>
@@ -84,8 +114,23 @@ function SubmitForm({ onCreated }) {
 function BugRow({ bug, onChange }) {
   const [editing, setEditing] = useState(false);
   const [e, setE] = useState({ severity: bug.ai.severity, priority: bug.ai.priority, category: bug.ai.category });
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
   const shown = bug.final.severity ? bug.final : bug.ai;
-  async function act(body) { await api.review(bug.id, body); setEditing(false); onChange(); }
+  // Every write is guarded: on failure the card keeps its state and says why (BUG-003).
+  async function run(fn, what) {
+    setBusy(true); setErr("");
+    try { await fn(); return true; }
+    catch (ex) { setErr(`${what} failed. ${ex.message}`); return false; }
+    finally { setBusy(false); }
+  }
+  async function act(body) {
+    const label = body.action === "accept" ? "Accepting the AI suggestion" : "Saving the decision";
+    if (await run(() => api.review(bug.id, body), label)) { setEditing(false); onChange(); }
+  }
+  async function changeStatus(status) {
+    if (await run(() => api.setStatus(bug.id, status), "Changing the status")) onChange();
+  }
   return (
     <div className="card bug" data-testid={`bug-${bug.id}`}>
       <div className="bughead">
@@ -103,8 +148,8 @@ function BugRow({ bug, onChange }) {
       )}
       {bug.review_status === "pending" && !editing && (
         <div className="actions">
-          <button onClick={() => act({ action: "accept" })}>Accept AI suggestion</button>
-          <button className="secondary" onClick={() => setEditing(true)}>Edit</button>
+          <button disabled={busy} onClick={() => act({ action: "accept" })}>{busy ? "Saving…" : "Accept AI suggestion"}</button>
+          <button className="secondary" disabled={busy} onClick={() => setEditing(true)}>Edit</button>
         </div>
       )}
       {editing && (
@@ -112,13 +157,14 @@ function BugRow({ bug, onChange }) {
           <select value={e.severity} onChange={(x) => setE({ ...e, severity: x.target.value })}>{SEVERITIES.map((s) => <option key={s}>{s}</option>)}</select>
           <select value={e.priority} onChange={(x) => setE({ ...e, priority: x.target.value })}>{PRIORITIES.map((s) => <option key={s}>{s}</option>)}</select>
           <select value={e.category} onChange={(x) => setE({ ...e, category: x.target.value })}>{CATEGORIES.map((s) => <option key={s}>{s}</option>)}</select>
-          <button onClick={() => act({ action: "edit", ...e })}>Save decision</button>
-          <button className="secondary" onClick={() => setEditing(false)}>Cancel</button>
+          <button disabled={busy} onClick={() => act({ action: "edit", ...e })}>{busy ? "Saving…" : "Save decision"}</button>
+          <button className="secondary" disabled={busy} onClick={() => { setEditing(false); setErr(""); }}>Cancel</button>
         </div>
       )}
+      {err && <p className="error" role="alert" data-testid={`bug-${bug.id}-error`}>{err}</p>}
       <div className="actions small">
         Status:
-        <select value={bug.status} onChange={async (x) => { await api.setStatus(bug.id, x.target.value); onChange(); }}>
+        <select value={bug.status} disabled={busy} onChange={(x) => changeStatus(x.target.value)}>
           {["Open", "Resolved", "Closed"].map((s) => <option key={s}>{s}</option>)}
         </select>
       </div>
@@ -127,15 +173,20 @@ function BugRow({ bug, onChange }) {
 }
 
 function BugList({ refreshKey, onChange }) {
-  const [bugs, setBugs] = useState([]);
+  const [bugs, setBugs] = useState(null); // null = not loaded yet
+  const [err, setErr] = useState("");
   const [q, setQ] = useState("");
   const [review, setReview] = useState("");
   const [severity, setSeverity] = useState("");
-  const load = useCallback(() => {
+  // A failed load is reported as such, never as "No bugs found." (BUG-004).
+  useEffect(() => {
+    let live = true;
     const p = {}; if (q) p.q = q; if (review) p.review = review; if (severity) p.severity = severity;
-    api.list(p).then(setBugs);
-  }, [q, review, severity]);
-  useEffect(() => { load(); }, [load, refreshKey]);
+    api.list(p)
+      .then((d) => { if (live) { setBugs(d); setErr(""); } })
+      .catch((ex) => { if (live) { setBugs(null); setErr(`Could not load bugs. ${ex.message}`); } });
+    return () => { live = false; };
+  }, [q, review, severity, refreshKey]);
   return (
     <>
       <div className="filters">
@@ -147,8 +198,14 @@ function BugList({ refreshKey, onChange }) {
           <option value="">All severities</option>{SEVERITIES.map((s) => <option key={s}>{s}</option>)}
         </select>
       </div>
-      {bugs.length === 0 && <p className="muted">No bugs found.</p>}
-      {bugs.map((b) => <BugRow key={b.id} bug={b} onChange={onChange} />)}
+      {err && (
+        <div className="card error" role="alert" data-testid="list-error">
+          {err} <button className="secondary" onClick={onChange}>Retry</button>
+        </div>
+      )}
+      {!err && bugs === null && <p className="muted">Loading bugs…</p>}
+      {!err && bugs && bugs.length === 0 && <p className="muted">No bugs found.</p>}
+      {!err && bugs && bugs.map((b) => <BugRow key={b.id} bug={b} onChange={onChange} />)}
     </>
   );
 }
