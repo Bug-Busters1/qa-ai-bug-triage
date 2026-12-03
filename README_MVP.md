@@ -29,7 +29,7 @@ You need Python 3.10+ and Node 18+ (last verified 3 Dec 2026 on Python 3.15.2 an
 # backend, http://localhost:8000, docs at /docs
 cd backend
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt                 # pinned runtime deps + pytest
 uvicorn app.main:app --reload --port 8000
 
 # frontend, http://localhost:5173, in a second terminal
@@ -45,6 +45,19 @@ python scripts/seed_demo.py
 
 **Presenting the demo:** use `scripts/run_demo_copy.ps1` on Windows. It backs up `backend/qa_triage.db` and runs on a copy, bound to this computer only. See [docs/demo/DEMO_GUIDE.md](docs/demo/DEMO_GUIDE.md). The API has no authentication, so do not expose it publicly.
 
+**Environment variables (backend; none are secrets):**
+
+| Name | Default | Purpose |
+|---|---|---|
+| `DATABASE_URL` | `sqlite:///./qa_triage.db` | database |
+| `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | browser origins allowed to call the API; `*` is refused |
+| `DEMO_MODE` | off | `1` makes the API read-only (403 on every write except `POST /api/triage/preview`) |
+| `DEMO_SEED` | off | `1` seeds the 6 fixed demo bugs at startup, idempotently; never into a DB with other data |
+| `DUP_THRESHOLD` | `0.45` | duplicate similarity threshold |
+| `LLM_API_KEY` / `LLM_API_URL` / `LLM_MODEL` | unset | optional LLM hook; keep unset for demos |
+
+Python is pinned in `.python-version` (3.14.10, for Render). Runtime deps are pinned in `backend/requirements.txt` and test deps in `backend/requirements-dev.txt`. Render settings: [docs/demo/RENDER_DEPLOYMENT.md](docs/demo/RENDER_DEPLOYMENT.md).
+
 **Testing against a throwaway backend:** start the frontend with `API_TARGET=http://127.0.0.1:8012` (PowerShell: `$env:API_TARGET="http://127.0.0.1:8012"`) to proxy `/api` there instead of `:8000`.
 
 The database is a SQLite file at `backend/qa_triage.db` by default. For PostgreSQL, run `docker compose up -d db`, then `export DATABASE_URL=postgresql://qa:qa@localhost:5432/qa_triage` before starting the backend. Same SQLAlchemy models either way. I have not run the PostgreSQL path in this build.
@@ -52,8 +65,8 @@ The database is a SQLite file at `backend/qa_triage.db` by default. For PostgreS
 ## Tests
 
 ```bash
-cd backend && pytest -q        # 53 tests, on a temporary SQLite DB
-cd frontend && npm test        # 17 frontend regression tests (Node's built-in runner, no extra packages)
+cd backend && pytest -q        # 108 tests (53 core + 55 demo-mode/CORS/limits), temporary SQLite DBs
+cd frontend && npm test        # 21 frontend regression tests (Node's built-in runner, no extra packages)
 cd frontend && npm run build   # production build
 ```
 

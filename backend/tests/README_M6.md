@@ -12,16 +12,21 @@
 | `test_review.py` | `POST /api/bugs/{id}/review` (extra paths) |
 | `test_bugs_read_and_validation.py` | `GET /api/bugs`, `GET /api/bugs/{id}`, validation/error paths |
 | `test_analytics.py` | `GET /api/analytics` (chart data, range limits) and review-category validation |
+| `test_demo_mode.py` | 55 tests: `DEMO_MODE` read-only guard (all write calls and routes return 403; preview and reads work), idempotent `DEMO_SEED`, CORS allow-list, field length limits |
 
 ## Running them
 
 ```bash
 cd backend
-pip install -r requirements.txt pytest-cov
+pip install -r requirements-dev.txt pytest-cov   # pytest-cov is optional
 pytest -v                                         # whole suite
 pytest --cov=app --cov-report=term-missing -v     # with coverage
 ```
 
 Leave `LLM_API_KEY` unset. The suite tests the local model, and the LLM hook is not covered.
 
-Frontend regression tests (BUG-001..005) live in `frontend/tests/errors.test.js`. Run them with `cd frontend && npm test` (17 tests).
+Total: **108** backend tests.
+
+Frontend regression tests (BUG-001..005, demo mode, field limits) live in `frontend/tests/errors.test.js`. Run them with `cd frontend && npm test` (21 tests).
+
+Always run pytest with `DATABASE_URL` pointing to a throwaway file, or leave it to `conftest.py`. Never run it against `backend/qa_triage.db`.

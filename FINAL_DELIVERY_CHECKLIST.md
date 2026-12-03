@@ -20,7 +20,7 @@ QA Assistant – AI Bug Triage System · Team Bug-Busters1 · status on 3 Decemb
 | API documentation | 🔧 | addendum §2 | Adds `GET /api/analytics`, the category rule, and the endpoint count (the M3 doc says "seven" but lists eight; there are now nine). |
 | OpenAPI schema | 🔧 | `m3-technical/BugBusters1_openapi.json` | Regenerated from the app; adds `/api/analytics` only. |
 | System integration doc | 🔧 | addendum §3 | Charts are now built; the test count is 53. |
-| Risk Assessment & Mitigation Plan | 🔧 (new) | `System-Analysis-Design/Risk_Assessment_and_Mitigation_Plan.md` | Did not exist before. 15 risks with likelihood, impact and mitigation. |
+| Risk Assessment & Mitigation Plan | 🔧 (new) | `System-Analysis-Design/Risk_Assessment_and_Mitigation_Plan.md` | Did not exist before. 16 risks with likelihood, impact and mitigation (R-16 added for the public demo). |
 | Main README (Arabic) | 🔧 | `README.md` | Removed the claim that RBAC exists; updated the roadmap (charts, tests, deployment) and added a deliverables table. |
 | README_MVP setup guide | 🔧 | `README_MVP.md` | FR-DASH-03 marked done; 53 tests; analytics endpoint; seed script "run once" warning; verified versions. |
 | Backend tests README | 🔧 | `backend/tests/README_M6.md` | Adds `test_analytics.py`; total 53. |
@@ -30,14 +30,14 @@ QA Assistant – AI Bug Triage System · Team Bug-Busters1 · status on 3 Decemb
 
 | Deliverable | Status | Where |
 |---|---|---|
-| Automated backend tests | ✅ 53 of 53 pass (rerun after the Phase 6 fixes, 3 Dec 2026) | `backend/tests/` |
+| Automated backend tests | ✅ 108 of 108 pass (53 core + 55 deployment-readiness, 3 Dec 2026) | `backend/tests/` |
 | Manual test plan | ✅ new | `docs/testing/MANUAL_TEST_PLAN.md` |
 | Manual test cases (26 UI, 44 API) | ✅ Phase 6 retest: UI 26/26 PASS; API 42 PASS + 2 observations (no auth, open CORS) | `docs/testing/MANUAL_TEST_CASES.md`, `docs/testing/evidence/phase6/` |
 | Test execution report | 🔧 §0 adds the Phase 6 retest | `docs/testing/TEST_EXECUTION_REPORT.md` |
 | Bug reports (BUG-001..004 Medium, BUG-005 Low found in the retest), all fixed and verified | 🔧 | `docs/testing/BUG_REPORTS.md` |
 | Requirements traceability matrix | ✅ new | `docs/testing/TRACEABILITY_MATRIX.md` |
 | Evidence (logs and screenshots) and a repeatable API check script | ✅ new | `docs/testing/evidence/`, `docs/testing/tools/` |
-| Frontend regression tests | ✅ new: 17 of 17 pass, `npm test`, no extra packages | `frontend/tests/errors.test.js` |
+| Frontend regression tests | ✅ 21 of 21 pass, `npm test`, no extra packages | `frontend/tests/errors.test.js` |
 | Frontend production build | ✅ `npm run build` succeeds | `frontend/dist/` (git-ignored) |
 | Phase 6 screenshots (7, taken during the retest) | ✅ | `docs/testing/evidence/phase6/*.jpg` |
 | Accessibility audit (NFR-19), load tests (NFR-01..05), testing beyond Chromium | ❌ not executed | listed in the execution report §4 |
@@ -71,4 +71,5 @@ QA Assistant – AI Bug Triage System · Team Bug-Busters1 · status on 3 Decemb
 | Back up `backend/qa_triage.db` before the demo; never reseed it | Presenter. `run_demo_copy.ps1` now makes the backup automatically and runs on a copy |
 | Demo sharing | ✅ decided: **no public deployment** while the API has no auth or CORS allow-list (R-01/R-02). Local demo on a DB copy (`scripts/run_demo_copy.ps1`), screen share or recording, plus the static prototype. See `docs/demo/DEMO_GUIDE.md` |
 | Commit and push to `jana/depi-work` in both repositories (never to `main`) | After review of this checklist |
-| Pin backend dependency versions (risk R-13) | Team |
+| ~~Pin backend dependency versions (risk R-13)~~ | ✅ `backend/requirements.txt` (runtime) and `requirements-dev.txt` (tests); Python 3.14.10 in `.python-version` |
+| Deployment readiness | ✅ `DEMO_MODE` read-only guard, `DEMO_SEED`, `CORS_ORIGINS` allow-list, field limits; Render settings in `docs/demo/RENDER_DEPLOYMENT.md`. **Not deployed:** push, Render setup and first-deploy checks need your approval |
