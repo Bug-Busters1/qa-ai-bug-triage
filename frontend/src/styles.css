@@ -54,3 +54,5 @@ button{background:#3b5bdb;color:#fff;border:0;border-radius:6px;padding:8px 14px
 /* BUG-005: the filter row overflowed a 375px viewport; let it wrap and let flex items shrink */
 .filters{flex-wrap:wrap}.filters input,.filters select{min-width:0}
 @media(max-width:700px){.filters input{flex-basis:100%}}
+/* Read-only public demo banner (DEMO_MODE) */
+.demo-banner{background:#fff4e6;border:1px solid #ffc078;color:#7a3e00;padding:10px 12px;border-radius:8px;margin-bottom:12px;font-size:14px}

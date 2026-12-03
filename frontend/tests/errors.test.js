@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import {
   friendlyMessage, titleHint, previewKey, PREVIEW_FIELDS, OFFLINE_MESSAGE, TITLE_MAX, ApiError,
+  TEXT_MAX, ENV_MAX, REPORTER_MAX,
 } from "../src/errors.js";
 import { api } from "../src/api.js";
 
@@ -124,4 +125,34 @@ test("BUG-005: filter row wraps and its items can shrink", () => {
 
 test("BUG-004: Retry refreshes every panel, not only the list", () => {
   assert.match(read("../src/App.jsx"), /<button className="secondary" onClick=\{onChange\}>Retry<\/button>/);
+});
+
+// ---------- DEMO_MODE (deployment readiness) ----------
+test("demo: a 403 from the read-only guard is shown as the server's sentence", () => {
+  const detail = "This public demo is read-only: saving, reviewing and status changes are disabled. The live AI suggestion still works.";
+  assert.equal(friendlyMessage(403, JSON.stringify({ detail })), detail);
+});
+
+test("demo: UI reads /api/meta and hides write controls when demo_mode is on", () => {
+  const app = read("../src/App.jsx");
+  assert.match(read("../src/api.js"), /meta: \(\) => req\("\/api\/meta"\)/);
+  assert.match(app, /api\.meta\(\)\.then\(\(m\) => setDemo\(!!m\.demo_mode\)\)/);
+  assert.match(app, /disabled=\{!valid \|\| busy \|\| readOnly\}/);
+  assert.match(app, /bug\.review_status === "pending" && !editing && !readOnly/);
+  assert.match(app, /disabled=\{busy \|\| readOnly\}/);
+  assert.match(app, /data-testid="demo-banner"/);
+});
+
+test("limits: frontend field limits match the backend", () => {
+  const main = read("../../backend/app/main.py");
+  const m = main.match(/TITLE_MAX, TEXT_MAX, ENV_MAX, REPORTER_MAX = (\d+), (\d+), (\d+), (\d+)/);
+  assert.ok(m, "limits not found in backend/app/main.py");
+  assert.deepEqual(m.slice(1).map(Number), [TITLE_MAX, TEXT_MAX, ENV_MAX, REPORTER_MAX]);
+  const app = read("../src/App.jsx");
+  for (const k of ["TEXT_MAX", "ENV_MAX", "REPORTER_MAX"]) assert.match(app, new RegExp(`maxLength=\{${k}\}`));
+});
+
+test("limits: an over-long description gets a plain sentence", () => {
+  const body = JSON.stringify({ detail: [{ type: "string_too_long", loc: ["body", "description"], ctx: { max_length: 5000 } }] });
+  assert.equal(friendlyMessage(422, body), "Description must be 5000 characters or fewer.");
 });

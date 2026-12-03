@@ -4,6 +4,10 @@
 export const TITLE_MIN = 3;
 export const TITLE_MAX = 200;
 export const DESCRIPTION_MIN = 3;
+// Must match the backend limits in backend/app/main.py (TEXT_MAX, ENV_MAX, REPORTER_MAX).
+export const TEXT_MAX = 5000;
+export const ENV_MAX = 200;
+export const REPORTER_MAX = 100;
 
 export const OFFLINE_MESSAGE = "Could not reach the server. Check that the backend is running, then try again.";
 

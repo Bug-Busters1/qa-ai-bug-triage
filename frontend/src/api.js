@@ -21,5 +21,6 @@ export const api = {
   review: (id, body) => req(`/api/bugs/${id}/review`, { method: "POST", body: JSON.stringify(body) }),
   setStatus: (id, status) => req(`/api/bugs/${id}/status`, { method: "PATCH", body: JSON.stringify({ status }) }),
   stats: () => req("/api/stats"),
+  meta: () => req("/api/meta"),
   analytics: (days = 30) => req(`/api/analytics?days=${days}`),
 };

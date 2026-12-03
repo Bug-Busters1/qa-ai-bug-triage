@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { api } from "./api.js";
-import { titleHint, previewKey, TITLE_MIN, TITLE_MAX, DESCRIPTION_MIN } from "./errors.js";
+import { titleHint, previewKey, TITLE_MIN, TITLE_MAX, DESCRIPTION_MIN, TEXT_MAX, ENV_MAX, REPORTER_MAX } from "./errors.js";
 import Analytics from "./Analytics.jsx";
 
 const SEVERITIES = ["Critical", "High", "Medium", "Low"];
@@ -36,7 +36,7 @@ function Dashboard({ refreshKey }) {
   );
 }
 
-function SubmitForm({ onCreated }) {
+function SubmitForm({ onCreated, readOnly }) {
   const empty = { title: "", description: "", steps: "", expected: "", actual: "", environment: "", reporter: "" };
   const [f, setF] = useState(empty);
   const [sug, setSug] = useState(null);
@@ -76,18 +76,19 @@ function SubmitForm({ onCreated }) {
         <p id="title-help" className={hint ? "help error" : "help muted"} data-testid="title-help">
           {hint || `${TITLE_MIN}–${TITLE_MAX} characters`} · {f.title.length}/{TITLE_MAX}
         </p>
-        <label>Description *<textarea rows="3" value={f.description} onChange={set("description")} /></label>
-        <label>Steps to reproduce<textarea rows="3" value={f.steps} onChange={set("steps")} placeholder="1. ... 2. ..." /></label>
+        <label>Description *<textarea rows="3" value={f.description} onChange={set("description")} maxLength={TEXT_MAX} /></label>
+        <label>Steps to reproduce<textarea rows="3" value={f.steps} onChange={set("steps")} placeholder="1. ... 2. ..." maxLength={TEXT_MAX} /></label>
         <div className="row">
-          <label>Expected result<input value={f.expected} onChange={set("expected")} /></label>
-          <label>Actual result<input value={f.actual} onChange={set("actual")} /></label>
+          <label>Expected result<input value={f.expected} onChange={set("expected")} maxLength={TEXT_MAX} /></label>
+          <label>Actual result<input value={f.actual} onChange={set("actual")} maxLength={TEXT_MAX} /></label>
         </div>
         <div className="row">
-          <label>Environment<input value={f.environment} onChange={set("environment")} placeholder="Chrome 120 / Windows 11" /></label>
-          <label>Reporter<input value={f.reporter} onChange={set("reporter")} /></label>
+          <label>Environment<input value={f.environment} onChange={set("environment")} placeholder="Chrome 120 / Windows 11" maxLength={ENV_MAX} /></label>
+          <label>Reporter<input value={f.reporter} onChange={set("reporter")} maxLength={REPORTER_MAX} /></label>
         </div>
         {err && <p className="error" role="alert" data-testid="submit-error">{err}</p>}
-        <button disabled={!valid || busy}>{busy ? "Submitting..." : "Submit bug"}</button>
+        {readOnly && <p className="muted" data-testid="submit-readonly">Saving is disabled in this read-only demo. The AI suggestion still updates as you type.</p>}
+        <button disabled={!valid || busy || readOnly}>{busy ? "Submitting..." : "Submit bug"}</button>
       </form>
       <div className="card" data-testid="live-suggestion" aria-live="polite">
         <h2>AI suggestion (live)</h2>
@@ -111,7 +112,7 @@ function SubmitForm({ onCreated }) {
   );
 }
 
-function BugRow({ bug, onChange }) {
+function BugRow({ bug, onChange, readOnly }) {
   const [editing, setEditing] = useState(false);
   const [e, setE] = useState({ severity: bug.ai.severity, priority: bug.ai.priority, category: bug.ai.category });
   const [busy, setBusy] = useState(false);
@@ -146,7 +147,7 @@ function BugRow({ bug, onChange }) {
       {bug.duplicates.length > 0 && (
         <div className="dup"><b>⚠ Possible duplicate of:</b> {bug.duplicates.map((d) => `#${d.id} (${Math.round(d.score * 100)}%)`).join(", ")}</div>
       )}
-      {bug.review_status === "pending" && !editing && (
+      {bug.review_status === "pending" && !editing && !readOnly && (
         <div className="actions">
           <button disabled={busy} onClick={() => act({ action: "accept" })}>{busy ? "Saving…" : "Accept AI suggestion"}</button>
           <button className="secondary" disabled={busy} onClick={() => setEditing(true)}>Edit</button>
@@ -164,7 +165,7 @@ function BugRow({ bug, onChange }) {
       {err && <p className="error" role="alert" data-testid={`bug-${bug.id}-error`}>{err}</p>}
       <div className="actions small">
         Status:
-        <select value={bug.status} disabled={busy} onChange={(x) => changeStatus(x.target.value)}>
+        <select value={bug.status} disabled={busy || readOnly} onChange={(x) => changeStatus(x.target.value)}>
           {["Open", "Resolved", "Closed"].map((s) => <option key={s}>{s}</option>)}
         </select>
       </div>
@@ -172,7 +173,7 @@ function BugRow({ bug, onChange }) {
   );
 }
 
-function BugList({ refreshKey, onChange }) {
+function BugList({ refreshKey, onChange, readOnly }) {
   const [bugs, setBugs] = useState(null); // null = not loaded yet
   const [err, setErr] = useState("");
   const [q, setQ] = useState("");
@@ -205,19 +206,24 @@ function BugList({ refreshKey, onChange }) {
       )}
       {!err && bugs === null && <p className="muted">Loading bugs…</p>}
       {!err && bugs && bugs.length === 0 && <p className="muted">No bugs found.</p>}
-      {!err && bugs && bugs.map((b) => <BugRow key={b.id} bug={b} onChange={onChange} />)}
+      {!err && bugs && bugs.map((b) => <BugRow key={b.id} bug={b} onChange={onChange} readOnly={readOnly} />)}
     </>
   );
 }
 
 export default function App() {
   const [tab, setTab] = useState("review");
+  const [demo, setDemo] = useState(false);
+  // Read-only demo flag from the server. The server enforces it; the UI only hides controls that would fail.
+  // On failure the flag stays off; the outage itself is reported by the panels below.
+  useEffect(() => { api.meta().then((m) => setDemo(!!m.demo_mode)).catch(() => setDemo(false)); }, []);
   const [key, setKey] = useState(0);
   const [flash, setFlash] = useState("");
   const bump = () => setKey((k) => k + 1);
   return (
     <div className="app">
       <header><h1>QA Assistant · AI Bug Triage</h1><span className="muted">Bug Busters1 · DEPI</span></header>
+      {demo && <div className="demo-banner" role="status" data-testid="demo-banner"><b>Public demo, read-only.</b> Browse the bugs and charts, and type a bug to see the live AI suggestion. Saving, reviewing and status changes are disabled.</div>}
       <Dashboard refreshKey={key} />
       <nav>
         <button className={tab === "submit" ? "tab on" : "tab"} onClick={() => setTab("submit")}>Submit bug</button>
@@ -225,8 +231,8 @@ export default function App() {
       </nav>
       {flash && <div className="flash">{flash}</div>}
       {tab === "submit"
-        ? <SubmitForm onCreated={(b) => { bump(); setFlash(`Bug #${b.id} created. AI suggested ${b.ai.severity} / ${b.ai.priority} / ${b.ai.category}.` + (b.duplicates.length ? " Possible duplicate found!" : "")); setTab("review"); }} />
-        : <BugList refreshKey={key} onChange={() => { setFlash(""); bump(); }} />}
+        ? <SubmitForm readOnly={demo} onCreated={(b) => { bump(); setFlash(`Bug #${b.id} created. AI suggested ${b.ai.severity} / ${b.ai.priority} / ${b.ai.category}.` + (b.duplicates.length ? " Possible duplicate found!" : "")); setTab("review"); }} />
+        : <BugList readOnly={demo} refreshKey={key} onChange={() => { setFlash(""); bump(); }} />}
     </div>
   );
 }
