@@ -10,6 +10,8 @@ import tempfile
 # Must be set before app.db is imported; app.db reads DATABASE_URL at import time.
 os.environ.setdefault("DATABASE_URL", f"sqlite:///{tempfile.mkdtemp()}/bootstrap.db")
 os.environ.pop("LLM_API_KEY", None)  # keep the AI path local and deterministic
+for _name in ("DEMO_MODE", "DEMO_SEED", "CORS_ORIGINS"):  # tests start in normal mode with default CORS
+    os.environ.pop(_name, None)
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

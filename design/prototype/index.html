@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QA Assistant · Prototype</title>
+<link rel="stylesheet" href="../tokens/tokens.css">
+<link rel="stylesheet" href="proto.css">
+<style>
+  /* print / PDF export */
+  body.print-mode { background: #fff; }
+  body.print-mode .proto-bar, body.print-mode .stage { display: none; }
+  .print-frame { break-after: page; overflow: hidden; }
+  .print-label { background: #1d2433; color: #fff; font-size: 12px; padding: 6px 12px; }
+  @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+  body.frame-mode .proto-bar { display: none; }
+</style>
+</head>
+<body>
+  <div class="proto-bar">
+    <b>QA Assistant prototype</b>
+    <select id="proto-screen" aria-label="Jump to a screen"></select>
+    <button data-act="fill-example" title="Types a real example bug into the Submit form">Fill example bug</button>
+    <button data-act="width" title="Show the 390px mobile layout">Toggle mobile width</button>
+    <button data-act="reset" title="Restore the sample data">Reset data</button>
+    <span class="sp"></span>
+    <a href="design-system.html">Design system</a>
+    <a href="../flows/user-flows.svg">User flows</a>
+  </div>
+  <div class="stage"><div class="frame" id="frame"></div></div>
+  <div id="print-host"></div>
+  <script src="data.js"></script>
+  <script src="proto.js"></script>
+</body>
+</html>

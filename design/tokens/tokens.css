@@ -1,0 +1,57 @@
+/* QA Assistant design tokens as CSS custom properties. Mirrors design-tokens.json. */
+:root {
+  --color-primary: #3b5bdb;
+  --color-primary-hover: #364fc7;
+  --color-primary-pressed: #2b44b8;
+  --color-primary-soft: #e5ebff;
+
+  --color-page: #f3f5f9;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f8f9fb;
+  --color-track: #f1f3f7;
+  --color-secondary: #e4e8f0;
+  --color-border: #cfd6e4;
+  --color-border-strong: #868e96;
+  --color-text: #1d2433;
+  --color-text-secondary: #344054;
+  --color-text-muted: #667085;
+  --color-chart-muted: #dee2e6;
+
+  --color-success-bg: #d3f9d8;
+  --color-success-text: #1b6b2e;
+  --color-error: #c2255c;
+  --color-error-bg: #fff0f6;
+  --color-warning-bg: #fff4e6;
+  --color-warning-border: #f76707;
+  --color-focus: #3b5bdb;
+
+  --sev-critical: #d6336c;  --sev-critical-bg: #ffe3ec;  --sev-critical-text: #a61e4d;
+  --sev-high: #f76707;      --sev-high-bg: #ffe8cc;      --sev-high-text: #a33b05;
+  --sev-medium: #f59f00;    --sev-medium-bg: #fff3bf;    --sev-medium-text: #7a4f00;
+  --sev-low: #2f9e44;       --sev-low-bg: #d3f9d8;       --sev-low-text: #1b6b2e;
+
+  --prio-p1: #212529; --prio-p2: #495057; --prio-p3: #868e96; --prio-p4: #ced4da;
+  --prio-bg: #e9ecef; --prio-text: #343a40;
+
+  --status-open: #3b5bdb; --status-resolved: #2f9e44; --status-closed: #868e96;
+
+  --review-pending: #f59f00;  --review-pending-bg: #fff3bf;  --review-pending-text: #7a4f00;
+  --review-accepted: #2f9e44; --review-accepted-bg: #d3f9d8; --review-accepted-text: #1b6b2e;
+  --review-edited: #1c7ed6;   --review-edited-bg: #d0ebff;   --review-edited-text: #1450a3;
+
+  --result-pass: #2f9e44; --result-fail: #d6336c; --result-blocked: #868e96; --result-not-run: #ced4da;
+
+  --font-base: Inter, "Segoe UI", system-ui, Arial, sans-serif;
+
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+
+  --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px; --radius-xl: 10px; --radius-pill: 999px;
+
+  --shadow-card: 0 1px 3px #00000011;
+  --shadow-menu: 0 8px 24px #1018281f;
+
+  --content-max: 1000px;
+  --page-padding: 20px;
+  --gap: 12px;
+}

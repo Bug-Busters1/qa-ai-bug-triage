@@ -1,7 +1,13 @@
-fastapi>=0.110
-uvicorn>=0.29
-sqlalchemy>=2.0
-scikit-learn>=1.3
-httpx>=0.27
-pytest>=8
-psycopg2-binary>=2.9
+# Production dependencies, pinned to the versions the test suite passed with (4 Dec 2026).
+# Transitive packages not listed here are resolved by pip.
+fastapi==0.162.5
+starlette==1.7.0
+pydantic==2.14.4
+pydantic_core==2.50.5
+uvicorn==0.54.0
+SQLAlchemy==2.0.58
+scikit-learn==1.7.2
+numpy==2.2.6
+scipy==1.15.3
+httpx==0.29.0           # only used by the optional LLM hook (LLM_API_KEY unset = never called)
+psycopg2-binary==2.9.13 # only used when DATABASE_URL points to PostgreSQL

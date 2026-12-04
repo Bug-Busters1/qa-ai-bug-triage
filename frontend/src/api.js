@@ -1,6 +1,17 @@
+import { ApiError, friendlyMessage } from "./errors.js";
+
 async function req(path, opts) {
-  const r = await fetch(path, { headers: { "Content-Type": "application/json" }, ...opts });
-  if (!r.ok) throw new Error((await r.text()) || r.statusText);
+  let r;
+  try {
+    r = await fetch(path, { headers: { "Content-Type": "application/json" }, ...opts });
+  } catch {
+    throw new ApiError(friendlyMessage(0), 0); // network failure: server unreachable
+  }
+  if (!r.ok) {
+    let body = "";
+    try { body = await r.text(); } catch { /* ignore */ }
+    throw new ApiError(friendlyMessage(r.status, body), r.status);
+  }
   return r.json();
 }
 export const api = {
@@ -10,4 +21,6 @@ export const api = {
   review: (id, body) => req(`/api/bugs/${id}/review`, { method: "POST", body: JSON.stringify(body) }),
   setStatus: (id, status) => req(`/api/bugs/${id}/status`, { method: "PATCH", body: JSON.stringify({ status }) }),
   stats: () => req("/api/stats"),
+  meta: () => req("/api/meta"),
+  analytics: (days = 30) => req(`/api/analytics?days=${days}`),
 };

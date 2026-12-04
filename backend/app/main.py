@@ -1,34 +1,70 @@
 from collections import Counter
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Literal, Optional
 
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
-from . import ai
-from .db import Base, engine, get_db
+from . import ai, analytics, demo_seed, settings
+from .db import DATABASE_URL, Base, SessionLocal, engine, get_db
 from .models import Bug
 
 Severity = Literal["Critical", "High", "Medium", "Low"]
 Priority = Literal["P1", "P2", "P3", "P4"]
 Status = Literal["Open", "Resolved", "Closed"]
 
+# Field limits. Title and environment/reporter follow the DB columns; free-text fields are capped so a
+# public instance cannot be filled with huge payloads.
+TITLE_MAX, TEXT_MAX, ENV_MAX, REPORTER_MAX = 200, 5000, 200, 100
+
 Base.metadata.create_all(engine)
-app = FastAPI(title="QA Assistant - Smart AI Bug Triage", version="0.1.0")
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    if settings.demo_seed():
+        with SessionLocal() as db:
+            demo_seed.seed(db, DATABASE_URL)
+    yield
+
+
+app = FastAPI(title="QA Assistant - Smart AI Bug Triage", version="0.1.0", lifespan=lifespan)
+
+# DEMO_MODE: deny by default. Every method that can change data is rejected, except the AI preview,
+# which saves nothing. New write endpoints are therefore blocked automatically.
+READ_METHODS = {"GET", "HEAD", "OPTIONS"}
+DEMO_ALLOWED_WRITES = {("POST", "/api/triage/preview")}
+
+
+@app.middleware("http")
+async def demo_read_only(request: Request, call_next):
+    if settings.demo_mode() and request.method not in READ_METHODS:
+        path = request.url.path.rstrip("/") or "/"
+        if (request.method, path) not in DEMO_ALLOWED_WRITES:
+            return JSONResponse(status_code=403, content={
+                "detail": "This public demo is read-only: saving, reviewing and status changes are disabled. "
+                          "The live AI suggestion still works."})
+    return await call_next(request)
+
+
+# Added after the demo guard so it is the outer layer and CORS headers are also set on 403 responses.
+app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins(), allow_credentials=False,
+                   allow_methods=["GET", "POST", "PATCH", "OPTIONS"], allow_headers=["Content-Type"])
 
 
 class BugIn(BaseModel):
-    title: str = Field(min_length=3, max_length=200)
-    description: str = Field(min_length=3)
-    steps: str = ""
-    expected: str = ""
-    actual: str = ""
-    environment: str = ""
-    reporter: str = ""
+    title: str = Field(min_length=3, max_length=TITLE_MAX)
+    description: str = Field(min_length=3, max_length=TEXT_MAX)
+    steps: str = Field("", max_length=TEXT_MAX)
+    expected: str = Field("", max_length=TEXT_MAX)
+    actual: str = Field("", max_length=TEXT_MAX)
+    environment: str = Field("", max_length=ENV_MAX)
+    reporter: str = Field("", max_length=REPORTER_MAX)
 
     @field_validator("title", "description", mode="before")
     @classmethod
@@ -41,6 +77,16 @@ class ReviewIn(BaseModel):
     severity: Optional[Severity] = None
     priority: Optional[Priority] = None
     category: Optional[str] = None
+
+    @field_validator("category", mode="before")
+    @classmethod
+    def known_category(cls, value):
+        """Only the categories the model can suggest; blank still means "not supplied"."""
+        if isinstance(value, str):
+            value = value.strip() or None
+        if value is not None and value not in ai.CATEGORY_TEAM:
+            raise ValueError(f"category must be one of: {', '.join(ai.CATEGORY_TEAM)}")
+        return value
 
 
 class StatusIn(BaseModel):
@@ -66,6 +112,14 @@ def out(b: Bug) -> dict:
 @app.get("/api/health")
 def health():
     return {"status": "ok"}
+
+
+@app.get("/api/meta")
+def meta():
+    """Lets the UI show the read-only banner and the field limits. Contains no secrets."""
+    return {"demo_mode": settings.demo_mode(),
+            "limits": {"title": TITLE_MAX, "description": TEXT_MAX, "steps": TEXT_MAX, "expected": TEXT_MAX,
+                       "actual": TEXT_MAX, "environment": ENV_MAX, "reporter": REPORTER_MAX}}
 
 
 @app.post("/api/triage/preview")
@@ -165,3 +219,9 @@ def stats(db: Session = Depends(get_db)):
         # KPI "Recommendation Acceptance Rate" from the KPI doc
         "acceptance_rate": round(100 * len(accepted) / len(reviewed), 1) if reviewed else None,
     }
+
+
+@app.get("/api/analytics")
+def get_analytics(days: int = Query(30, ge=7, le=365), db: Session = Depends(get_db)):
+    """Chart data for the dashboard. /api/stats stays as it is; see app/analytics.py."""
+    return analytics.compute(db.scalars(select(Bug)).all(), days=days)
