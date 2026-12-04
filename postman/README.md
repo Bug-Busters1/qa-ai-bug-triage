@@ -15,6 +15,6 @@ In Postman: import the file, set the `baseUrl` collection variable if the API is
 npx newman run postman/QA_Triage_API.postman_collection.json --env-var baseUrl=http://localhost:8001
 ```
 
-Last run (4 December 2026, newman, fresh SQLite database, current main): 24 requests, 49 assertions, 0 failed.
+Last run ( 4 December 2026, newman, fresh SQLite database, current main): 24 requests, 49 assertions, 0 failed.
 
 The collection does not work against an instance started with `DEMO_MODE=1`, which rejects every write.
