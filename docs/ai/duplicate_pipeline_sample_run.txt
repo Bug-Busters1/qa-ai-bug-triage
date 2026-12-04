@@ -1,0 +1,28 @@
+========================================================================
+Duplicate detection report
+========================================================================
+Bugs loaded            : 72
+Pairs compared         : 2556
+Threshold              : 0.45
+Pairs flagged          : 4
+Score, all pairs       : mean 0.006, median 0.000, max 0.774
+Duplicate groups       : 4
+
+Flagged pairs (highest 4 of 4):
+  0.77  #5 App crashes on startup
+        #6 app crashes on startup with null pointer exception
+  0.66  #1 Login fails with valid credentials
+        #18 login fails with valid credentials
+  0.54  #4 Submit button text cut off on mobile
+        #40 button text is cut off on small screens
+  0.50  #2 SQL injection in the search field
+        #11 sql injection possible in the search field
+
+Groups:
+  #1, #18
+  #2, #11
+  #4, #40
+  #5, #6
+
+Closest pair that was NOT flagged:
+  0.32  #3 Dashboard takes 20 seconds to load  /  #34 page takes more than 10 seconds to load
