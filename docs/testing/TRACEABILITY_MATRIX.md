@@ -1,6 +1,6 @@
 # Requirements Traceability Matrix
 
-The requirement IDs and wording come from `Functional_Requirements_QA_System.docx`; no IDs were invented. Execution status comes from the cycle of 3 December 2026 ([execution report](TEST_EXECUTION_REPORT.md)). The automated tests are the backend pytest files, 53 tests, all passing on the same date. **Phase 6 (3 Dec 2026):** the four defects were fixed and every manual case was re-executed (UI 26/26 PASS, API 42 PASS + 2 observations). A frontend regression suite was added (`frontend/tests/errors.test.js`, 17 tests, run with `npm test`); it covers BUG-001..005 and supports FR-AI-01/02, FR-BUG-01, FR-REV-01, NFR-19 and NFR-30.
+The requirement IDs and wording come from `Functional_Requirements_QA_System.docx`; no IDs were invented. Execution status comes from the cycle of 3 December 2026 ([execution report](TEST_EXECUTION_REPORT.md)). The automated tests are the backend pytest files; 53 tests were executed on that date and the suite is 108 tests now, all passing on 4 December 2026. **Phase 6 (3 Dec 2026):** the four defects were fixed and every manual case was re-executed (UI 26/26 PASS, API 42 PASS + 2 observations). A frontend regression suite was added (`frontend/tests/errors.test.js`, 17 tests at the time and 21 now, run with `npm test`); it covers BUG-001..005 and supports FR-AI-01/02, FR-BUG-01, FR-REV-01, NFR-19 and NFR-30.
 
 Implementation status values:
 - **Implemented:** the requirement as written works in the build.

@@ -1,6 +1,6 @@
 # Postman collection
 
-`QA_Triage_API.postman_collection.json` has 24 requests covering all 11 endpoints of the backend, with example bodies and a test script on every request (valid cases and the 404 and 422 cases).
+`QA_Triage_API.postman_collection.json` has 24 requests covering all 10 operations on the 9 paths of the backend, with example bodies and a test script on every request (valid cases and the 404 and 422 cases).
 
 Run it on an empty database:
 

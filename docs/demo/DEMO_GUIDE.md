@@ -6,7 +6,7 @@ QA Assistant – AI Bug Triage System · Bug-Busters1 · prepared 3 December 202
 
 > **Update (3 Dec 2026):** the code now has a read-only `DEMO_MODE`, idempotent demo seeding, a CORS allow-list and field limits. That makes a read-only public demo on Render possible after your approval; see [RENDER_DEPLOYMENT.md](RENDER_DEPLOYMENT.md). Nothing has been deployed. The local options below still apply.
 
-The API has **no authentication**, and CORS allows **any origin** (risk R-01/R-02, MT-API-43/44). If it were deployed publicly as it is, anyone with the URL could read, create or change bugs. No free hosting option was found that puts a login in front of both the frontend and the API without paying or changing the code. A public deployment was therefore **not** made.
+The API has **no authentication**, and CORS allows only the origins listed in `CORS_ORIGINS` (the local dev server by default; a wildcard is refused). If it were deployed publicly as it is, anyone with the URL could read, create or change bugs. No free hosting option was found that puts a login in front of both the frontend and the API without paying or changing the code. A public deployment was therefore **not** made.
 
 The demo is shared in one of these ways. None of them exposes the API to the network.
 
