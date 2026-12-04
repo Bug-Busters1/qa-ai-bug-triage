@@ -72,13 +72,14 @@ cd frontend && npm run build   # production build
 
 ## API
 
-`POST /api/bugs` · `GET /api/bugs?q=&status=&review=&severity=` · `GET /api/bugs/{id}` · `POST /api/bugs/{id}/review` (`{"action":"accept"}` or `{"action":"edit","severity":"High"}`) · `PATCH /api/bugs/{id}/status` · `POST /api/triage/preview` (suggestion without saving) · `GET /api/stats` · `GET /api/analytics?days=30` (chart data, 7-365) · `GET /api/health`
+`POST /api/bugs` · `GET /api/bugs?q=&status=&review=&severity=` · `GET /api/bugs/{id}` · `POST /api/bugs/{id}/review` (`{"action":"accept"}` or `{"action":"edit","severity":"High"}`) · `PATCH /api/bugs/{id}/status` · `POST /api/triage/preview` (suggestion without saving) · `GET /api/stats` · `GET /api/analytics?days=30` (chart data, 7-365) · `GET /api/health` · `GET /api/meta` (demo-mode flag and field limits)
 
 On review, `category` must be one of the eight model categories (Functional, API, Security, Performance, UI/UX, Compatibility, Localization, Deployment); anything else returns 422.
 
 ## Notes on the AI
 
-- It works offline, no key. The training set is about 70 hand-written examples, so accuracy is demo level. Adding real bugs to `seed_data.py` is what improves it.
+- It works offline, no key. The training set is 67 labelled examples, so accuracy is demo level. Adding real bugs to `seed_data.py` is what improves it.
+- `backend/models/qa_triage_model.pkl` is committed (written by `backend/train_model.py`), but the app does not load it. It trains the model in memory from `seed_data.py` on first use.
 - Safety rule: text containing crash / data loss / corruption / injection / auth bypass is always raised to Critical.
 - Optional LLM hook: set `LLM_API_KEY` (and optionally `LLM_API_URL`, `LLM_MODEL`; OpenAI-compatible). If it fails, the local model is used. The hook is untested.
 
