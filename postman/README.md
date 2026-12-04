@@ -6,7 +6,7 @@ Run it on an empty database:
 
 ```
 cd backend
-DATABASE_URL=sqlite:////tmp/postman.db python -m uvicorn app.main:app --port 8001
+DATABASE_URL=sqlite:///postman.db python -m uvicorn app.main:app --port 8001
 ```
 
 In Postman: import the file, set the `baseUrl` collection variable if the API is not on `http://localhost:8000`, and run the collection. From the command line:
