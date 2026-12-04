@@ -1,6 +1,6 @@
 # Render deployment settings (read-only public demo)
 
-Prepared 3 December 2026 on branch `jana/depi-work`. **Nothing has been deployed.** These settings are for the team to apply after the approvals listed in section 6.
+Prepared 3 December 2026 on branch `jana/depi-work`, which is now merged into `main`. **Nothing has been deployed.** These settings are for the team to apply after the approvals listed in section 6.
 
 ## 1. What makes a public demo acceptable
 
@@ -18,7 +18,7 @@ Prepared 3 December 2026 on branch `jana/depi-work`. **Nothing has been deployed
 ### Backend: Web Service
 | Setting | Value |
 |---|---|
-| Repository / branch | `Bug-Busters1/qa-ai-bug-triage`, `jana/depi-work` (once pushed) |
+| Repository / branch | `Bug-Busters1/qa-ai-bug-triage`, `main` |
 | Root Directory | `backend` |
 | Runtime | Python 3 |
 | Build Command | `pip install -r requirements.txt` |
@@ -84,7 +84,7 @@ No frontend environment variables are needed. `API_TARGET` only affects the loca
 - **Cold starts:** about a minute after 15 idle minutes. Open the site shortly before presenting.
 
 ## 6. Steps that still need your approval
-1. **Push** `jana/depi-work` to both repositories. This first needs write access for your GitHub account; the last push got a 403.
+1. ~~Push `jana/depi-work`~~ Done: it is merged into `main` (merge commit `bcefe55`).
 2. **Connect Render** to the Bug-Busters1 GitHub organisation. A GitHub org admin may have to approve the Render app.
 3. **Create** the two Render services with the settings above. Check that `DEMO_MODE=1` is set **before** the first deploy.
 4. **After the first deploy, check:**
