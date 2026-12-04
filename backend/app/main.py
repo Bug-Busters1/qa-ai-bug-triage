@@ -25,13 +25,12 @@ TITLE_MAX, TEXT_MAX, ENV_MAX, REPORTER_MAX = 200, 5000, 200, 100
 
 Base.metadata.create_all(engine)
 
-
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     if settings.demo_seed():
         with SessionLocal() as db:
             demo_seed.seed(db, DATABASE_URL)
-            with SessionLocal() as db:
+    with SessionLocal() as db:
         ensure_default_test_users(db)
     yield
 
