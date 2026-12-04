@@ -1,6 +1,6 @@
 # Final Delivery Checklist
 
-QA Assistant – AI Bug Triage System · Team Bug-Busters1 · status on 3 December 2026 (updated after Phase 6: defect fixes and retest), branch `jana/depi-work` in both repositories
+QA Assistant – AI Bug Triage System · Team Bug-Busters1 · status on 3 December 2026 (updated after Phase 6: defect fixes and retest); the work from `jana/depi-work` is merged into `main`
 
 **Legend:**
 - ✅ exists and is verified
@@ -20,7 +20,7 @@ QA Assistant – AI Bug Triage System · Team Bug-Busters1 · status on 3 Decemb
 | API documentation | 🔧 | `System-Analysis-Design/m3-technical/BugBusters1_M3_API_Documentation.docx` and `.pdf` | Now documents 9 paths and 10 operations, including `GET /api/meta` and `GET /api/analytics`, with the category rule and captured responses (4 December 2026). |
 | OpenAPI schema | 🔧 | `m3-technical/BugBusters1_openapi.json` | Regenerated from the app; adds `/api/analytics` only. |
 | System integration doc | 🔧 | `System-Analysis-Design/m3-technical/BugBusters1_M3_System_Integration.docx` and `.pdf`, with `BugBusters1_M3_Integration_Diagram.png` | Charts are now built, CORS is an allow-list, and the test count is 108 (4 December 2026). |
-| Risk Assessment & Mitigation Plan | 🟡 | No standalone register in either repository. The risks are written out in `qa-ai-bug-triage/docs/demo/DEMO_GUIDE.md` §1 and `docs/demo/RENDER_DEPLOYMENT.md` §5, plus the Arabic risk table in `Task-Assignment-and-roles/docs/risk-assessment-and-mitigation.md` | R-01 (no authentication) and R-14 (PostgreSQL path untested) are explained in `docs/demo/RENDER_DEPLOYMENT.md`; R-02 and R-13 are only labelled in this checklist. No file defines a full R-01..R-16 list. |
+| Risk Assessment & Mitigation Plan | ✅ | Standalone register in the repository [Bug-Busters1/Risk-Assessment-and-Mitigation-Plan](https://github.com/Bug-Busters1/Risk-Assessment-and-Mitigation-Plan): `02_RISK_REGISTER.md` (risk register), `03_MITIGATION_PLAN.md` (mitigation plan) | The demo-related risks are also written out in `docs/demo/DEMO_GUIDE.md` §1 and `docs/demo/RENDER_DEPLOYMENT.md` §5, and the Arabic risk table is in `Task-Assignment-and-roles/docs/risk-assessment-and-mitigation.md`. Risk IDs in the register (R-01..) are numbered differently from the R-01, R-02, R-13 and R-14 labels used in the demo documents, so do not read them as the same list. |
 | Main README (Arabic) | 🔧 | `README.md` | Removed the claim that RBAC exists; updated the roadmap (charts, tests, deployment) and added a deliverables table. |
 | README_MVP setup guide | 🔧 | `README_MVP.md` | FR-DASH-03 marked done; 108 tests; analytics endpoint; seed script "run once" warning; verified versions. |
 | Backend tests README | 🔧 | `backend/tests/README_M6.md` | Adds `test_analytics.py` and `test_demo_mode.py`; total 108. |
@@ -70,6 +70,6 @@ QA Assistant – AI Bug Triage System · Team Bug-Busters1 · status on 3 Decemb
 | ~~Fix BUG-001..004~~ | ✅ done in Phase 6, plus BUG-005 |
 | Demo data | Presenter. Nothing to back up: the six demo bugs are seeded by the app (`DEMO_SEED=1` into `backend/demo_session.db`), and `scripts/run_demo_copy.ps1 -Fresh` reseeds them from scratch |
 | Demo sharing | ✅ decided: **no public deployment** while the API has no auth or CORS allow-list (R-01/R-02). Local demo on a DB copy (`scripts/run_demo_copy.ps1`), screen share or recording, plus the static prototype. See `docs/demo/DEMO_GUIDE.md` |
-| Commit and push to `jana/depi-work` in both repositories (never to `main`) | After review of this checklist |
+| ~~Commit and push `jana/depi-work`~~ | ✅ done, merged into `main` (merge commit `bcefe55`) |
 | ~~Pin backend dependency versions (risk R-13)~~ | ✅ `backend/requirements.txt` (runtime) and `requirements-dev.txt` (tests); Python 3.14.10 in `.python-version` |
-| Deployment readiness | ✅ `DEMO_MODE` read-only guard, `DEMO_SEED`, `CORS_ORIGINS` allow-list, field limits; Render settings in `docs/demo/RENDER_DEPLOYMENT.md`. **Not deployed:** push, Render setup and first-deploy checks need your approval |
+| Deployment readiness | ✅ `DEMO_MODE` read-only guard, `DEMO_SEED`, `CORS_ORIGINS` allow-list, field limits; Render settings in `docs/demo/RENDER_DEPLOYMENT.md`. **Not deployed:** Render setup and first-deploy checks still need the team's approval |
