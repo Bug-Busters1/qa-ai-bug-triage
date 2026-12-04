@@ -124,6 +124,8 @@ qa-ai-bug-triage/
 ├── scripts/              # بيانات تجريبية للعرض (seed_demo.py)
 ├── docs/                 # لقطات الشاشة، وحزمة الاختبار اليدوي (docs/testing)
 ├── design/               # تصميم الواجهات: Design Tokens، Mockups، Prototype، User Flows
+├── postman/              # مجموعة Postman للـ API (24 طلبا)
 ├── docker-compose.yml    # PostgreSQL اختياري
+├── README_MVP.md         # دليل التشغيل وقائمة الـ API
 └── README.md             # توثيق المشروع الرئيسي
 ```
