@@ -98,7 +98,22 @@
 | تقارير الأخطاء المكتشفة | [docs/testing/BUG_REPORTS.md](docs/testing/BUG_REPORTS.md) |
 | مصفوفة تتبع المتطلبات | [docs/testing/TRACEABILITY_MATRIX.md](docs/testing/TRACEABILITY_MATRIX.md) |
 | تصميم الواجهات (Design System، Mockups، Prototype، User Flows) | [design/README.md](design/README.md) |
-| تقييم المخاطر، ومراجعة قاعدة البيانات والـ API | مستودع System-Analysis-Design |
+| تقييم المخاطر، ومراجعة قاعدة البيانات والـ API | مستودع [System-Analysis-Design](https://github.com/Bug-Busters1/System-Analysis-Design) |
+
+## مستودعات المشروع
+
+| المستودع | المحتوى |
+| :--- | :--- |
+| [qa-ai-bug-triage](https://github.com/Bug-Busters1/qa-ai-bug-triage) | الكود ودليل التشغيل (هذا المستودع) |
+| [System-Analysis-Design](https://github.com/Bug-Busters1/System-Analysis-Design) | تحليل وتصميم النظام، تصميم قاعدة البيانات، توثيق الـ API |
+| [QA-KPIs](https://github.com/Bug-Busters1/QA-KPIs) | خطة الاختبار، سجل حالات الاختبار، وتقارير M3 وM5 وM6 |
+| [Task-Assignment-and-roles](https://github.com/Bug-Busters1/Task-Assignment-and-roles) | الأدوار وRACI، قصص المستخدم، والتوثيق العام |
+| [-Project-Plan](https://github.com/Bug-Busters1/-Project-Plan) | خطة المشروع، WBS، والجدول الزمني |
+| [Risk-Assessment-and-Mitigation-Plan](https://github.com/Bug-Busters1/Risk-Assessment-and-Mitigation-Plan) | سجل المخاطر وخطة التخفيف |
+| [diagrams](https://github.com/Bug-Busters1/diagrams) | مخططات M3: DFD، Class، Sequence، Activity، State |
+| [migrations](https://github.com/Bug-Busters1/migrations) | تصميم قاعدة البيانات المبدئي (13 جدول) |
+| [stakeholders-analysis](https://github.com/Bug-Busters1/stakeholders-analysis) | تحليل أصحاب المصلحة |
+| [Project-Proposal-](https://github.com/Bug-Busters1/Project-Proposal-) | مقترح المشروع |
 
 ## هيكل المشروع
 
