@@ -1,0 +1,378 @@
+{
+  "classification": {
+    "n": 67,
+    "category": {
+      "accuracy": 0.31343283582089554,
+      "majority_baseline": 0.2835820895522388,
+      "majority_class": "Functional",
+      "training_accuracy": 1.0,
+      "per_class": {
+        "API": {
+          "support": 7,
+          "precision": 0.25,
+          "recall": 0.14285714285714285,
+          "f1": 0.18181818181818182
+        },
+        "Compatibility": {
+          "support": 5,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "Deployment": {
+          "support": 6,
+          "precision": 0.5,
+          "recall": 0.3333333333333333,
+          "f1": 0.4
+        },
+        "Functional": {
+          "support": 19,
+          "precision": 0.358974358974359,
+          "recall": 0.7368421052631579,
+          "f1": 0.4827586206896552
+        },
+        "Localization": {
+          "support": 4,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "Performance": {
+          "support": 7,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "Security": {
+          "support": 9,
+          "precision": 0.375,
+          "recall": 0.3333333333333333,
+          "f1": 0.35294117647058826
+        },
+        "UI/UX": {
+          "support": 10,
+          "precision": 0.09090909090909091,
+          "recall": 0.1,
+          "f1": 0.09523809523809525
+        }
+      }
+    },
+    "severity_model_only": {
+      "accuracy": 0.208955223880597,
+      "majority_baseline": 0.3582089552238806,
+      "majority_class": "Medium",
+      "training_accuracy": 1.0,
+      "per_class": {
+        "Critical": {
+          "support": 11,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "High": {
+          "support": 18,
+          "precision": 0.15384615384615385,
+          "recall": 0.1111111111111111,
+          "f1": 0.12903225806451615
+        },
+        "Low": {
+          "support": 14,
+          "precision": 0.07692307692307693,
+          "recall": 0.07142857142857142,
+          "f1": 0.07407407407407408
+        },
+        "Medium": {
+          "support": 24,
+          "precision": 0.2972972972972973,
+          "recall": 0.4583333333333333,
+          "f1": 0.36065573770491804
+        }
+      }
+    },
+    "severity_with_critical_rule": {
+      "accuracy": 0.34328358208955223,
+      "per_class": {
+        "Critical": {
+          "support": 11,
+          "precision": 0.6428571428571429,
+          "recall": 0.8181818181818182,
+          "f1": 0.7200000000000001
+        },
+        "High": {
+          "support": 18,
+          "precision": 0.2222222222222222,
+          "recall": 0.1111111111111111,
+          "f1": 0.14814814814814814
+        },
+        "Low": {
+          "support": 14,
+          "precision": 0.1,
+          "recall": 0.07142857142857142,
+          "f1": 0.08333333333333333
+        },
+        "Medium": {
+          "support": 24,
+          "precision": 0.3235294117647059,
+          "recall": 0.4583333333333333,
+          "f1": 0.3793103448275862
+        }
+      }
+    },
+    "priority_accuracy_with_rule": 0.34328358208955223,
+    "confidence_heldout": {
+      "n": 67,
+      "mean": 0.43992462312103225,
+      "median": 0.41884261060413785,
+      "min": 0.2515070003808457,
+      "max": 0.6521561643006755,
+      "bins": [
+        {
+          "range": "0.0-0.4",
+          "count": 32,
+          "accuracy": 0.03125
+        },
+        {
+          "range": "0.4-0.5",
+          "count": 15,
+          "accuracy": 0.13333333333333333
+        },
+        {
+          "range": "0.5-0.6",
+          "count": 8,
+          "accuracy": 0.125
+        },
+        {
+          "range": "0.6-0.7",
+          "count": 12,
+          "accuracy": 0.4166666666666667
+        },
+        {
+          "range": "0.7-0.8",
+          "count": 0,
+          "accuracy": null
+        },
+        {
+          "range": "0.8-1.0",
+          "count": 0,
+          "accuracy": null
+        }
+      ]
+    },
+    "confidence_basis": "accuracy per band = share of examples where category AND severity (after the rule) were both right",
+    "label_counts": {
+      "category": {
+        "Functional": 19,
+        "Security": 9,
+        "API": 7,
+        "Performance": 7,
+        "UI/UX": 10,
+        "Compatibility": 5,
+        "Localization": 4,
+        "Deployment": 6
+      },
+      "severity": {
+        "Critical": 11,
+        "High": 18,
+        "Medium": 24,
+        "Low": 14
+      }
+    }
+  },
+  "duplicates": {
+    "corpus_size": 87,
+    "pairs_scored": 3741,
+    "known_duplicate_pairs": 20,
+    "threshold": 0.45,
+    "at_threshold": {
+      "threshold": 0.45,
+      "flagged": 3,
+      "tp": 3,
+      "fp": 0,
+      "fn": 17,
+      "precision": 1.0,
+      "recall": 0.15
+    },
+    "sweep": [
+      {
+        "threshold": 0.3,
+        "flagged": 10,
+        "tp": 9,
+        "fp": 1,
+        "fn": 11,
+        "precision": 0.9,
+        "recall": 0.45
+      },
+      {
+        "threshold": 0.35,
+        "flagged": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 15,
+        "precision": 1.0,
+        "recall": 0.25
+      },
+      {
+        "threshold": 0.4,
+        "flagged": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 16,
+        "precision": 1.0,
+        "recall": 0.2
+      },
+      {
+        "threshold": 0.45,
+        "flagged": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 17,
+        "precision": 1.0,
+        "recall": 0.15
+      },
+      {
+        "threshold": 0.5,
+        "flagged": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 18,
+        "precision": 1.0,
+        "recall": 0.1
+      },
+      {
+        "threshold": 0.55,
+        "flagged": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 18,
+        "precision": 1.0,
+        "recall": 0.1
+      },
+      {
+        "threshold": 0.6,
+        "flagged": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 18,
+        "precision": 1.0,
+        "recall": 0.1
+      },
+      {
+        "threshold": 0.7,
+        "flagged": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 19,
+        "precision": 1.0,
+        "recall": 0.05
+      }
+    ],
+    "missed_duplicates": [
+      [
+        0.0,
+        "app crashes on startup with null pointer exception",
+        "Application closes immediately at launch, NullPointerException in the log"
+      ],
+      [
+        0.0,
+        "login fails with valid credentials",
+        "Cannot sign in even though the username and password are correct"
+      ],
+      [
+        0.0,
+        "payment is charged twice for one order",
+        "Customer gets billed two times for a single purchase"
+      ],
+      [
+        0.097,
+        "passwords stored in plain text in the database",
+        "User passwords are saved unencrypted in the DB"
+      ],
+      [
+        0.108,
+        "session does not expire after logout",
+        "User stays logged in on the session after logging out"
+      ],
+      [
+        0.18,
+        "memory leak, application slows down after an hour",
+        "App gets slower and slower after running for an hour, memory keeps growing"
+      ],
+      [
+        0.227,
+        "typo in the page title",
+        "Spelling mistake in the title of the page"
+      ],
+      [
+        0.232,
+        "password reset link never arrives",
+        "Reset password email is never received"
+      ],
+      [
+        0.234,
+        "date format wrong for egyptian locale",
+        "Dates are shown in the wrong format for Egypt locale"
+      ],
+      [
+        0.257,
+        "api returns 500 for empty request body",
+        "Sending an empty body to the API causes an internal server error 500"
+      ],
+      [
+        0.296,
+        "arabic text is displayed from left to right and garbled",
+        "Arabic content renders left-to-right with scrambled characters"
+      ],
+      [
+        0.316,
+        "export to csv produces empty file",
+        "CSV export gives a file with no content"
+      ],
+      [
+        0.322,
+        "app does not work in firefox but works in chrome",
+        "Works fine in Chrome but fails in Firefox"
+      ],
+      [
+        0.324,
+        "endpoint timeout when requesting large list of items",
+        "Request times out when fetching a big list of items from the endpoint"
+      ],
+      [
+        0.346,
+        "sql injection possible in the search field",
+        "Search box is vulnerable to SQL injection attacks"
+      ],
+      [
+        0.38,
+        "button text is cut off on small screens",
+        "Label on the button is truncated on small screens"
+      ],
+      [
+        0.417,
+        "page takes more than 10 seconds to load",
+        "Page load is extremely slow, over 10 seconds"
+      ]
+    ],
+    "known_pair_scores": {
+      "min": 0.0,
+      "median": 0.2762719125155641,
+      "max": 0.7129592343794835
+    },
+    "flagged_not_in_ground_truth": [],
+    "adjudicated_count": 0
+  },
+  "database_confidence": {
+    "n": 72,
+    "mean": 0.7802777777777778,
+    "median": 0.78,
+    "min": 0.64,
+    "max": 0.85,
+    "sources": {
+      "local-ml": 72
+    },
+    "review_status": {
+      "pending": 72
+    },
+    "note": "every bug in this database is still pending review, so there is no human decision to compare against"
+  }
+}
