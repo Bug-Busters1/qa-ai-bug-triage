@@ -16,6 +16,8 @@ All four defects from cycle 1 were fixed. The full suites were then executed aga
 | Automated frontend (`npm test`, new) | 17 | **17** | 0 | – | did not exist |
 | Frontend production build (`npm run build`) | 1 | **built** | 0 | – | not recorded |
 
+Note added 4 December 2026: the team branch was merged after this retest. The backend suite is now 108 tests and the frontend suite 21, both passing. The counts in the table above are what was executed in this cycle, on the code as it stood then.
+
 | Defect | Status after Phase 6 | Re-tested by |
 |---|---|---|
 | BUG-001 preview not refreshed on Actual result | Fixed, verified | MT-UI-04, 05; frontend tests |

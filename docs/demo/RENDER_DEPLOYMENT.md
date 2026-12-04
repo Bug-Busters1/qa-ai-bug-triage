@@ -70,7 +70,7 @@ No frontend environment variables are needed. `API_TARGET` only affects the loca
   - an allowed origin got the CORS header and `https://evil.example` did not
   - after 3 server starts there were still exactly 6 bugs, with the same stats as the team demo (5 Open / 1 Resolved, 4 pending, 50%)
   - UI: banner shown, no Accept/Edit buttons, Status disabled, Submit disabled, live preview working. A forced submit showed the read-only message. Screenshot: `docs/testing/evidence/phase6/DEMO-MODE-read-only-banner.jpg`
-- **Normal mode** (DEMO_MODE unset): Accept and Submit still save; all 53 original backend tests pass.
+- **Normal mode** (DEMO_MODE unset): Accept and Submit still save; all 108 backend tests pass.
 - **Not verified:**
   - Python 3.14.10 itself: tests ran on 3.15.2. Linux x86_64 wheels for 3.14 were confirmed on PyPI for numpy, scipy, scikit-learn, pydantic-core and psycopg2-binary.
   - Render's `/api/*` rewrite to another host

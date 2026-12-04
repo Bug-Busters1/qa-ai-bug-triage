@@ -19,11 +19,11 @@ QA Assistant – AI Bug Triage System · Team Bug-Busters1 · status on 3 Decemb
 | Database doc: review-category rule | 🔧 | `m3-technical/M3_Addendum_Final_Build_Review.md` §1.1 | The M3 doc says category is free text; it is now validated. |
 | API documentation | 🔧 | addendum §2 | Adds `GET /api/analytics`, the category rule, and the endpoint count (the M3 doc says "seven" but lists eight; there are now nine). |
 | OpenAPI schema | 🔧 | `m3-technical/BugBusters1_openapi.json` | Regenerated from the app; adds `/api/analytics` only. |
-| System integration doc | 🔧 | addendum §3 | Charts are now built; the test count is 53. |
+| System integration doc | 🔧 | addendum §3 | Charts are now built; the test count is 108. |
 | Risk Assessment & Mitigation Plan | 🔧 (new) | `System-Analysis-Design/Risk_Assessment_and_Mitigation_Plan.md` | Did not exist before. 16 risks with likelihood, impact and mitigation (R-16 added for the public demo). |
 | Main README (Arabic) | 🔧 | `README.md` | Removed the claim that RBAC exists; updated the roadmap (charts, tests, deployment) and added a deliverables table. |
-| README_MVP setup guide | 🔧 | `README_MVP.md` | FR-DASH-03 marked done; 53 tests; analytics endpoint; seed script "run once" warning; verified versions. |
-| Backend tests README | 🔧 | `backend/tests/README_M6.md` | Adds `test_analytics.py`; total 53. |
+| README_MVP setup guide | 🔧 | `README_MVP.md` | FR-DASH-03 marked done; 108 tests; analytics endpoint; seed script "run once" warning; verified versions. |
+| Backend tests README | 🔧 | `backend/tests/README_M6.md` | Adds `test_analytics.py` and `test_demo_mode.py`; total 108. |
 | `.gitignore` | 🔧 | `.gitignore` | Adds `.env`, `.env.*` and `*.db-journal`. |
 
 ## 2. Testing

@@ -1,6 +1,6 @@
 # Backend tests
 
-`test_api.py` came with the MVP. Everything else here is the M6 suite: one file per area, plus `conftest.py` for the fixtures. 37 tests in the M6 suite; `test_analytics.py` (16 tests, added in the final delivery) brings the total to 53, all against the backend API.
+`test_api.py` came with the MVP. Everything else here is the M6 suite: one file per area, plus `conftest.py` for the fixtures. 37 tests in the M6 suite; `test_analytics.py` (16 tests) and `test_demo_mode.py` (55 tests) came in with the merged team branch, which brings the total to 108, all against the backend API.
 
 | File | Covers |
 |---|---|

@@ -59,7 +59,7 @@ Then start a second Vite instance whose `/api` proxy targets port 8012.
 
 - **UI testing (MT-UI-\*):** run interactively in the browser by typing, clicking and selecting. After each step, read the UI state and cross-check it against the API. Key states are saved as screenshots.
 - **API testing (MT-API-\*):** run over real HTTP against the running disposable backend by [`tools/api_manual_checks.py`](tools/api_manual_checks.py). Each status is computed from the live response, and the script writes [`evidence/api-execution-log.md`](evidence/api-execution-log.md). The script refuses to run against port 8000.
-- **Automated regression:** the existing pytest suite (`backend/tests`, 53 tests) is run as a gate, but it is not counted as manual execution.
+- **Automated regression:** the existing pytest suite (`backend/tests`, 108 tests) is run as a gate, but it is not counted as manual execution.
 - **Techniques used:**
   - equivalence classes and boundary values (title lengths 2, 3, 200, 201 and 204; analytics days 6, 7, 365 and 366)
   - state transitions (review: pending → accepted/edited; status: Open → Resolved/Closed)
