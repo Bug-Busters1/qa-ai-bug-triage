@@ -14,13 +14,13 @@ QA Assistant – AI Bug Triage System · Team Bug-Busters1 · status on 3 Decemb
 |---|---|---|---|
 | Functional Requirements (22 FRs) | ✅ | `Functional_Requirements_QA_System.docx` | Unchanged. The FR IDs are used as-is in the traceability matrix. |
 | Non-Functional Requirements (NFR-01..30) | ✅ | `Non-Functional Requirements.docx` | Unchanged. Its numeric targets are still "Proposed – Pending Team Approval". |
-| System Analysis & Design | ✅ | `System-Analysis-Design/QA_Assistant_System_Analysis_Design.*` | Already states that auth is planned. The addendum §4 adds two notes. |
+| System Analysis & Design | ✅ | `System-Analysis-Design/QA_Assistant_System_Analysis_Design.*` | Already states that auth is planned. The three M3 technical documents under `System-Analysis-Design/m3-technical/` were brought in line with the merged code on 4 December 2026. |
 | ERD, logical and physical schema, data dictionary | ✅ | `System-Analysis-Design/m3-technical/BugBusters1_M3_Database_Design.*`, `…_ERD.png` | Checked against the code and the live DB: 23 of 23 columns match. |
-| Database doc: review-category rule | 🔧 | `m3-technical/M3_Addendum_Final_Build_Review.md` §1.1 | The M3 doc says category is free text; it is now validated. |
-| API documentation | 🔧 | addendum §2 | Adds `GET /api/analytics`, the category rule, and the endpoint count (the M3 doc says "seven" but lists eight; there are now nine). |
+| Database doc: review-category rule | 🔧 | `System-Analysis-Design/m3-technical/BugBusters1_M3_Database_Design.docx` and `.pdf` | The doc now says the review category must be one of the eight the AI uses and that anything else is rejected with 422 (4 December 2026). |
+| API documentation | 🔧 | `System-Analysis-Design/m3-technical/BugBusters1_M3_API_Documentation.docx` and `.pdf` | Now documents 9 paths and 10 operations, including `GET /api/meta` and `GET /api/analytics`, with the category rule and captured responses (4 December 2026). |
 | OpenAPI schema | 🔧 | `m3-technical/BugBusters1_openapi.json` | Regenerated from the app; adds `/api/analytics` only. |
-| System integration doc | 🔧 | addendum §3 | Charts are now built; the test count is 108. |
-| Risk Assessment & Mitigation Plan | 🔧 (new) | `System-Analysis-Design/Risk_Assessment_and_Mitigation_Plan.md` | Did not exist before. 16 risks with likelihood, impact and mitigation (R-16 added for the public demo). |
+| System integration doc | 🔧 | `System-Analysis-Design/m3-technical/BugBusters1_M3_System_Integration.docx` and `.pdf`, with `BugBusters1_M3_Integration_Diagram.png` | Charts are now built, CORS is an allow-list, and the test count is 108 (4 December 2026). |
+| Risk Assessment & Mitigation Plan | 🟡 | No standalone register in either repository. The risks are written out in `qa-ai-bug-triage/docs/demo/DEMO_GUIDE.md` §1 and `docs/demo/RENDER_DEPLOYMENT.md` §5, plus the Arabic risk table in `Task-Assignment-and-roles/docs/risk-assessment-and-mitigation.md` | R-01 (no authentication) and R-14 (PostgreSQL path untested) are explained in `docs/demo/RENDER_DEPLOYMENT.md`; R-02 and R-13 are only labelled in this checklist. No file defines a full R-01..R-16 list. |
 | Main README (Arabic) | 🔧 | `README.md` | Removed the claim that RBAC exists; updated the roadmap (charts, tests, deployment) and added a deliverables table. |
 | README_MVP setup guide | 🔧 | `README_MVP.md` | FR-DASH-03 marked done; 108 tests; analytics endpoint; seed script "run once" warning; verified versions. |
 | Backend tests README | 🔧 | `backend/tests/README_M6.md` | Adds `test_analytics.py` and `test_demo_mode.py`; total 108. |
@@ -32,7 +32,7 @@ QA Assistant – AI Bug Triage System · Team Bug-Busters1 · status on 3 Decemb
 |---|---|---|
 | Automated backend tests | ✅ 108 of 108 pass (53 core + 55 deployment-readiness, 3 Dec 2026) | `backend/tests/` |
 | Manual test plan | ✅ new | `docs/testing/MANUAL_TEST_PLAN.md` |
-| Manual test cases (26 UI, 44 API) | ✅ Phase 6 retest: UI 26/26 PASS; API 42 PASS + 2 observations (no auth, open CORS) | `docs/testing/MANUAL_TEST_CASES.md`, `docs/testing/evidence/phase6/` |
+| Manual test cases (26 UI, 44 API) | ✅ Phase 6 retest: UI 26/26 PASS; API 42 PASS + 2 observations (no auth; CORS was open at the time of the retest and is an allow-list now) | `docs/testing/MANUAL_TEST_CASES.md`, `docs/testing/evidence/phase6/` |
 | Test execution report | 🔧 §0 adds the Phase 6 retest | `docs/testing/TEST_EXECUTION_REPORT.md` |
 | Bug reports (BUG-001..004 Medium, BUG-005 Low found in the retest), all fixed and verified | 🔧 | `docs/testing/BUG_REPORTS.md` |
 | Requirements traceability matrix | ✅ new | `docs/testing/TRACEABILITY_MATRIX.md` |
@@ -61,7 +61,7 @@ QA Assistant – AI Bug Triage System · Team Bug-Busters1 · status on 3 Decemb
 | FR-BUG-02 (assignment can't be edited), FR-DASH-04 (no test-result progress), FR-REV-01 (no authorisation) | 🟡 partial |
 | FR-AUTH-01..03 (login, RBAC, profile), FR-TC-01..03 (test cases) | ❌ not implemented (designed as planned screens) |
 | Bug detail page (NFR-19) | ❌ not implemented in the UI (the API exists) |
-| Open defects | ✅ none known. BUG-001..005 fixed and verified in Phase 6 (`docs/testing/BUG_REPORTS.md`) |
+| Open defects | ✅ none in the tracked defect set: BUG-001..005 are fixed and verified in Phase 6 (`docs/testing/BUG_REPORTS.md`). Still open outside that set: no authentication (FR-AUTH-01..03), no test-case module (FR-TC), no bug detail page in the UI, and the accessibility, load and non-Chromium testing in section 2 was never executed |
 
 ## 5. Still to do before submission
 
