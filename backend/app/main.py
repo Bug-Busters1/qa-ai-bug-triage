@@ -2,6 +2,7 @@ from collections import Counter
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Literal, Optional
+from .auth_testcases import ensure_default_test_users, router as auth_testcases_router
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -30,15 +31,17 @@ async def lifespan(_app: FastAPI):
     if settings.demo_seed():
         with SessionLocal() as db:
             demo_seed.seed(db, DATABASE_URL)
+            with SessionLocal() as db:
+        ensure_default_test_users(db)
     yield
 
-
 app = FastAPI(title="QA Assistant - Smart AI Bug Triage", version="0.1.0", lifespan=lifespan)
+app.include_router(auth_testcases_router)
 
 # DEMO_MODE: deny by default. Every method that can change data is rejected, except the AI preview,
 # which saves nothing. New write endpoints are therefore blocked automatically.
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}
-DEMO_ALLOWED_WRITES = {("POST", "/api/triage/preview")}
+DEMO_ALLOWED_WRITES = {("POST", "/api/triage/preview"), ("POST", "/api/auth/login")}
 
 
 @app.middleware("http")
