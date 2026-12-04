@@ -1,0 +1,1027 @@
+{
+  "info": {
+    "name": "QA Assistant - Smart AI Bug Triage API (Bug-Busters1)",
+    "description": "Requests for every endpoint of the qa-ai-bug-triage backend, with example bodies and tests.\n\nStart the backend (cd backend && python -m uvicorn app.main:app --port 8000), then run the folders in order: the requests keep ids in collection variables (bugId, dupBugId, otherBugId). Change baseUrl if the API is not on localhost:8000. Run it on an empty database; the duplicate and stats checks assume a fresh one. Not for DEMO_MODE=1, which rejects every write.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "System",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            },
+            "description": "Liveness check."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"status is ok\", () => pm.expect(pm.response.json().status).to.eql(\"ok\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "App meta (limits and demo mode)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/meta",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "meta"
+              ]
+            },
+            "description": "Field limits and whether the instance is the read-only public demo."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"demo_mode is a boolean\", () => pm.expect(j.demo_mode).to.be.a(\"boolean\"));",
+                  "pm.test(\"limits include title and description\", () => { pm.expect(j.limits.title).to.eql(200); pm.expect(j.limits).to.have.property(\"description\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AI triage",
+      "item": [
+        {
+          "name": "Preview triage (nothing saved)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/triage/preview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "triage",
+                "preview"
+              ]
+            },
+            "description": "Returns the AI suggestion and possible duplicates without saving a bug.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Checkout page shows blank screen after clicking Pay\",\n  \"description\": \"After clicking Pay on the checkout page the screen stays blank and no order is created.\",\n  \"steps\": \"1. Add an item to the cart 2. Open checkout 3. Click Pay\",\n  \"expected\": \"The payment confirmation page opens.\",\n  \"actual\": \"A blank page is shown.\",\n  \"environment\": \"Chrome 120 / Windows 11\",\n  \"reporter\": \"qa.tester\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"has severity, priority, category, summary, assignee\", () => { [\"severity\",\"priority\",\"category\",\"summary\",\"assignee\"].forEach(k => pm.expect(j).to.have.property(k)); });",
+                  "pm.test(\"confidence is between 0 and 1\", () => pm.expect(j.confidence).to.be.within(0, 1));",
+                  "pm.test(\"source is local-ml\", () => pm.expect(j.source).to.eql(\"local-ml\"));",
+                  "pm.test(\"duplicates is a list\", () => pm.expect(j.duplicates).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Preview rejects a too-short title",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/triage/preview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "triage",
+                "preview"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"ab\",\n  \"description\": \"x long enough\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"422 for title shorter than 3 characters\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bugs",
+      "item": [
+        {
+          "name": "Create bug",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs"
+              ]
+            },
+            "description": "Saves a bug with its AI suggestion. The new id is kept in the collection variable bugId.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Checkout page shows blank screen after clicking Pay\",\n  \"description\": \"After clicking Pay on the checkout page the screen stays blank and no order is created.\",\n  \"steps\": \"1. Add an item to the cart 2. Open checkout 3. Click Pay\",\n  \"expected\": \"The payment confirmation page opens.\",\n  \"actual\": \"A blank page is shown.\",\n  \"environment\": \"Chrome 120 / Windows 11\",\n  \"reporter\": \"qa.tester\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set(\"bugId\", j.id);",
+                  "pm.test(\"starts Open and pending review\", () => { pm.expect(j.status).to.eql(\"Open\"); pm.expect(j.review_status).to.eql(\"pending\"); });",
+                  "pm.test(\"AI block is filled\", () => { pm.expect(j.ai.severity).to.be.oneOf([\"Critical\",\"High\",\"Medium\",\"Low\"]); pm.expect(j.ai.priority).to.match(/^P[1-4]$/); });",
+                  "pm.test(\"fields stored verbatim\", () => pm.expect(j.title).to.eql(\"Checkout page shows blank screen after clicking Pay\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create near-duplicate bug (flags the first)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs"
+              ]
+            },
+            "description": "Reworded report of the same problem. Duplicates at or above the 0.45 threshold are listed, at most three.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Blank screen on the checkout page\",\n  \"description\": \"Clicking Pay leads to a blank checkout page and the order is not created.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set(\"dupBugId\", j.id);",
+                  "pm.test(\"the first bug is flagged as a duplicate\", () => {",
+                  "  pm.expect(j.duplicates.length).to.be.above(0);",
+                  "  pm.expect(j.duplicates[0].id).to.eql(Number(pm.collectionVariables.get(\"bugId\")));",
+                  "  pm.expect(j.duplicates[0].score).to.be.within(0.45, 1);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create an unrelated bug (not flagged)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"SQL injection in the search field\",\n  \"description\": \"Typing a single quote in the search box shows a raw database error.\",\n  \"steps\": \"1. Open search 2. Type ' 3. Press enter\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set(\"otherBugId\", j.id);",
+                  "pm.test(\"not flagged as a duplicate\", () => pm.expect(j.duplicates).to.eql([]));",
+                  "pm.test(\"classified as Security\", () => pm.expect(j.ai.category).to.eql(\"Security\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create bug rejects a blank title",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"   \",\n  \"description\": \"valid description\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"422 for a blank title\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create bug rejects a missing description",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Only a title\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"422 for missing description\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List bugs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"returns a list with the created bugs, newest first\", () => {",
+                  "  pm.expect(j).to.be.an(\"array\");",
+                  "  const ids = j.map(b => b.id);",
+                  "  pm.expect(ids).to.include(Number(pm.collectionVariables.get(\"bugId\")));",
+                  "  pm.expect(ids).to.eql([...ids].sort((a, b) => b - a));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search bugs by keyword",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs?q=checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "checkout"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"every result mentions the keyword\", () => { pm.expect(j.length).to.be.above(0); j.forEach(b => pm.expect((b.title + \" \" + b.description).toLowerCase()).to.include(\"checkout\")); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filter bugs by status and review state",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs?status=Open&review=pending",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "Open"
+                },
+                {
+                  "key": "review",
+                  "value": "pending"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"all results are Open and pending\", () => pm.response.json().forEach(b => { pm.expect(b.status).to.eql(\"Open\"); pm.expect(b.review_status).to.eql(\"pending\"); }));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List rejects an invalid severity filter",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs?severity=Urgent",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs"
+              ],
+              "query": [
+                {
+                  "key": "severity",
+                  "value": "Urgent"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"422 for an unknown severity\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get one bug",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs/{{bugId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs",
+                "{{bugId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"returns the requested bug\", () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"bugId\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get unknown bug returns 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs",
+                "999999"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"404 Not Found\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Human review and status",
+      "item": [
+        {
+          "name": "Review: accept the AI suggestion",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs/{{bugId}}/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs",
+                "{{bugId}}",
+                "review"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"accept\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"accepted, final values equal the AI values\", () => { pm.expect(j.review_status).to.eql(\"accepted\"); pm.expect(j.final.severity).to.eql(j.ai.severity); pm.expect(j.final.category).to.eql(j.ai.category); });",
+                  "pm.test(\"reviewed_at is set\", () => pm.expect(j.reviewed_at).to.not.be.null);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Review: edit severity and priority",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs/{{dupBugId}}/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs",
+                "{{dupBugId}}",
+                "review"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"edit\",\n  \"severity\": \"Critical\",\n  \"priority\": \"P1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"edited with the reviewer's values\", () => { pm.expect(j.review_status).to.eql(\"edited\"); pm.expect(j.final.severity).to.eql(\"Critical\"); pm.expect(j.final.priority).to.eql(\"P1\"); });",
+                  "pm.test(\"the AI suggestion is kept beside the decision\", () => pm.expect(j.ai).to.have.property(\"severity\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Review: edit with nothing to change is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs/{{otherBugId}}/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs",
+                "{{otherBugId}}",
+                "review"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"edit\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"422 when an edit has no values\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Review: unknown category is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs/{{otherBugId}}/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs",
+                "{{otherBugId}}",
+                "review"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"edit\",\n  \"category\": \"Weather\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"422 for an unknown category\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Change status to Resolved",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs/{{bugId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs",
+                "{{bugId}}",
+                "status"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Resolved\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"status is Resolved\", () => pm.expect(pm.response.json().status).to.eql(\"Resolved\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Change status rejects an invalid value",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bugs/{{bugId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bugs",
+                "{{bugId}}",
+                "status"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Done\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"422 for an invalid status\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dashboard data",
+      "item": [
+        {
+          "name": "Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stats"
+              ]
+            },
+            "description": "Totals, status, severity and category counts, and the recommendation acceptance rate."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"counts add up\", () => { pm.expect(j.total).to.be.at.least(3); pm.expect(Object.values(j.by_status).reduce((a, b) => a + b, 0)).to.eql(j.total); });",
+                  "pm.test(\"acceptance_rate is a number once something is reviewed\", () => pm.expect(j.acceptance_rate).to.be.a(\"number\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Analytics (chart data)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/analytics?days=30",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "analytics"
+              ],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "30"
+                }
+              ]
+            },
+            "description": "Chart data for the dashboard; days is 7 to 365."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"returns an object\", () => pm.expect(pm.response.json()).to.be.an(\"object\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Analytics rejects days below 7",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/analytics?days=3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "analytics"
+              ],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "3"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"422 for days below 7\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "bugId",
+      "value": ""
+    },
+    {
+      "key": "dupBugId",
+      "value": ""
+    },
+    {
+      "key": "otherBugId",
+      "value": ""
+    }
+  ]
+}
