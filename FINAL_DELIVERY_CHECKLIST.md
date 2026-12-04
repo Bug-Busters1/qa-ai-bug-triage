@@ -68,7 +68,7 @@ QA Assistant – AI Bug Triage System · Team Bug-Busters1 · status on 3 Decemb
 | Item | Owner / decision |
 |---|---|
 | ~~Fix BUG-001..004~~ | ✅ done in Phase 6, plus BUG-005 |
-| Back up `backend/qa_triage.db` before the demo; never reseed it | Presenter. `run_demo_copy.ps1` now makes the backup automatically and runs on a copy |
+| Demo data | Presenter. Nothing to back up: the six demo bugs are seeded by the app (`DEMO_SEED=1` into `backend/demo_session.db`), and `scripts/run_demo_copy.ps1 -Fresh` reseeds them from scratch |
 | Demo sharing | ✅ decided: **no public deployment** while the API has no auth or CORS allow-list (R-01/R-02). Local demo on a DB copy (`scripts/run_demo_copy.ps1`), screen share or recording, plus the static prototype. See `docs/demo/DEMO_GUIDE.md` |
 | Commit and push to `jana/depi-work` in both repositories (never to `main`) | After review of this checklist |
 | ~~Pin backend dependency versions (risk R-13)~~ | ✅ `backend/requirements.txt` (runtime) and `requirements-dev.txt` (tests); Python 3.14.10 in `.python-version` |

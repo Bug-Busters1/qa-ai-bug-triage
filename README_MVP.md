@@ -39,11 +39,11 @@ npm run dev
 
 # optional demo data, third terminal, backend running.
 # Run it ONCE on an empty database: every run adds the same 5 bugs again.
-# Never run it against the team's existing backend/qa_triage.db (it already holds the 6 demo bugs).
+# It posts 5 bugs through the API, so only use it on an empty database.
 python scripts/seed_demo.py
 ```
 
-**Presenting the demo:** use `scripts/run_demo_copy.ps1` on Windows. It backs up `backend/qa_triage.db` and runs on a copy, bound to this computer only. See [docs/demo/DEMO_GUIDE.md](docs/demo/DEMO_GUIDE.md). The API has no authentication, so do not expose it publicly.
+**Presenting the demo:** the six demo bugs are seeded by the app itself, so a fresh clone needs no database file. Start the backend with `DATABASE_URL=sqlite:///./demo_session.db` and `DEMO_SEED=1`, and leave `DEMO_MODE` unset because it makes the API read-only. On Windows, `scripts/run_demo_copy.ps1 -Fresh` does the same and binds both servers to this computer only. See [docs/demo/DEMO_GUIDE.md](docs/demo/DEMO_GUIDE.md). The API has no authentication, so do not expose it publicly.
 
 **Environment variables (backend; none are secrets):**
 
@@ -87,6 +87,6 @@ On review, `category` must be one of the eight model categories (Functional, API
 ```
 backend/   FastAPI app (app/main.py, ai.py, models.py, db.py), tests/
 frontend/  React + Vite UI (src/App.jsx, api.js, errors.js), tests/
-scripts/   seed_demo.py (empty DB only), run_demo_copy.ps1 (safe demo launcher)
+scripts/   seed_demo.py (empty DB only), run_demo_copy.ps1 (demo launcher: DEMO_SEED into backend/demo_session.db)
 docs/screenshots/
 ```
